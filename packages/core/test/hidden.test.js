@@ -137,3 +137,19 @@ test('results come in text order', () => {
     assert.deepEqual(found.map((h) => h.index), [1, 4, 6].filter((i) => found.some((h) => h.index === i)))
     assert.deepEqual(found.map((h) => h.index), [...found.map((h) => h.index)].sort((a, b) => a - b))
 })
+
+test('a subdivision flag (waving black flag, tag letters, cancel tag) is not hidden text; stray tags still are', () => {
+    const england = '\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}'
+
+    assert.deepEqual(findSuspicious(`flag ${england} end`), [])
+    assert.equal(findSuspicious('\u{1f3f4}\u{e0067}\u{e0062}').length, 2) // no cancel tag
+    assert.equal(findSuspicious(`x\u{e0067}${england}`).length, 1) // a tag before the flag
+    assert.equal(findSuspicious(`${england}\u{e0067}`).length, 1) // a tag after the cancel tag
+})
+
+test('a variation selector or a skin tone before or after a joiner keeps it an emoji joiner', () => {
+    assert.deepEqual(findSuspicious('\u{1f9d1}\u{1f3fd}‍\u{1f680}'), [])
+    assert.deepEqual(findSuspicious('\u{1f468}\u{1f3fb}‍❤️‍\u{1f468}\u{1f3ff}'), [])
+    assert.deepEqual(findSuspicious('❤️‍\u{1f525}'), [])
+    assert.deepEqual(hits('a️‍b'), ['hidden:U+200D@2'])
+})

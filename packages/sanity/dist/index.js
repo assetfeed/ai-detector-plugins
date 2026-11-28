@@ -356,8 +356,36 @@ function findSuspicious(text) {
     i += ch.length;
   }
   const out = [];
+  const flagTags = /* @__PURE__ */ new Set();
+  chars.forEach(({ cp }, n) => {
+    if (cp !== 127988) {
+      return;
+    }
+    let end = n + 1;
+    while (chars[end] && chars[end].cp >= 917536 && chars[end].cp <= 917630) {
+      end++;
+    }
+    if (end > n + 1 && chars[end]?.cp === 917631) {
+      for (let i = n + 1; i <= end; i++) {
+        flagTags.add(i);
+      }
+    }
+  });
+  const neighbour = (n, step) => {
+    let i = n + step;
+    while (chars[i] && (chars[i].cp === 65039 || chars[i].cp >= 127995 && chars[i].cp <= 127999)) {
+      i += step;
+    }
+    return chars[i]?.ch ?? "";
+  };
   chars.forEach(({ ch, cp, index }, n) => {
-    if (isHidden(ch, cp, chars[n - 1]?.ch ?? "", chars[n + 1]?.ch ?? "")) {
+    if (flagTags.has(n)) {
+      return;
+    }
+    const joiner = cp === 8205 || cp === 8204;
+    const prev = joiner && cp === 8205 && EMOJI.test(neighbour(n, -1)) ? neighbour(n, -1) : chars[n - 1]?.ch ?? "";
+    const next = joiner && cp === 8205 && EMOJI.test(neighbour(n, 1)) ? neighbour(n, 1) : chars[n + 1]?.ch ?? "";
+    if (isHidden(ch, cp, prev, next)) {
       out.push({ index, length: ch.length, kind: "hidden", codepoint: `U+${hex(cp)}`, name: hiddenName(cp) });
     }
   });

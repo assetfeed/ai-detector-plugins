@@ -88,8 +88,48 @@ export function findSuspicious(text) {
 
     const out = []
 
+    // A subdivision flag (England, Scotland, Wales) is a waving black flag, tag letters and the cancel tag: not hidden text.
+    const flagTags = new Set()
+
+    chars.forEach(({ cp }, n) => {
+        if (cp !== 0x1f3f4) {
+            return
+        }
+
+        let end = n + 1
+
+        while (chars[end] && chars[end].cp >= 0xe0020 && chars[end].cp <= 0xe007e) {
+            end++
+        }
+
+        if (end > n + 1 && chars[end]?.cp === 0xe007f) {
+            for (let i = n + 1; i <= end; i++) {
+                flagTags.add(i)
+            }
+        }
+    })
+
+    // Beside a joiner, a variation selector (U+FE0F) or a skin-tone modifier (U+1F3FB-1F3FF) belongs to the emoji.
+    const neighbour = (n, step) => {
+        let i = n + step
+
+        while (chars[i] && (chars[i].cp === 0xfe0f || (chars[i].cp >= 0x1f3fb && chars[i].cp <= 0x1f3ff))) {
+            i += step
+        }
+
+        return chars[i]?.ch ?? ''
+    }
+
     chars.forEach(({ ch, cp, index }, n) => {
-        if (isHidden(ch, cp, chars[n - 1]?.ch ?? '', chars[n + 1]?.ch ?? '')) {
+        if (flagTags.has(n)) {
+            return
+        }
+
+        const joiner = cp === 0x200d || cp === 0x200c
+        const prev = joiner && cp === 0x200d && EMOJI.test(neighbour(n, -1)) ? neighbour(n, -1) : chars[n - 1]?.ch ?? ''
+        const next = joiner && cp === 0x200d && EMOJI.test(neighbour(n, 1)) ? neighbour(n, 1) : chars[n + 1]?.ch ?? ''
+
+        if (isHidden(ch, cp, prev, next)) {
             out.push({ index, length: ch.length, kind: 'hidden', codepoint: `U+${hex(cp)}`, name: hiddenName(cp) })
         }
     })
