@@ -82,6 +82,7 @@ export function mergeLineRects(rects) {
 }
 
 const CARD_WIDTH = 224
+const FLAG_CARD_WIDTH = 272
 const CARD_HEIGHT = 96
 const CARD_GAP = 8
 const px = (n) => `${n.toFixed(1)}px`
@@ -462,7 +463,7 @@ export class MarkPainter {
     }
 
     /** Where a card goes for a line (page coordinates): above it unless there is no room, out of the caret's way. */
-    cardSpot(found) {
+    cardSpot(found, width = CARD_WIDTH) {
         const off = this.offset()
         const line = { top: found.top + off.y, bottom: found.bottom + off.y }
         const roomAbove = line.top - CARD_GAP - CARD_HEIGHT >= 8
@@ -481,7 +482,7 @@ export class MarkPainter {
             }
         }
 
-        const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - CARD_WIDTH - 8)
+        const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - width - 8)
 
         return { left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above }
     }
@@ -520,7 +521,7 @@ export class MarkPainter {
         }
 
         this.cardOpen = true
-        this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box)) })
+        this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box), FLAG_CARD_WIDTH) })
     }
 
     /** Brings the next hidden character or look-alike letter into view and shows its card (the first one the first time). */

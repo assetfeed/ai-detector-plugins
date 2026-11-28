@@ -18,6 +18,8 @@ const CSS = `
   background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
 .aid-card.is-dark.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(87.9% 0.169 91.605); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent); }
 .aid-card.is-dark.aid-card--human { --fg: oklch(79.2% 0.209 151.711); --text: oklch(79.2% 0.209 151.711); --tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent); }
+.aid-card--hidden, .aid-card--homoglyph { width: 272px; max-width: calc(100vw - 16px); }
+.aid-card--hidden .aid-card__label, .aid-card--homoglyph .aid-card__label { white-space: nowrap; }
 .aid-card--hidden, .aid-card--homoglyph { --fg: oklch(57.7% 0.245 27.325); --text: oklch(50.5% 0.213 27.518); --tint: color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent); }
 .aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: oklch(70.4% 0.191 22.216); --text: oklch(70.4% 0.191 22.216); --tint: color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent); }
 .aid-card__head { display: flex; align-items: center; gap: 8px; }

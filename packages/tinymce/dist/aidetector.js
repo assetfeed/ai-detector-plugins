@@ -255,6 +255,8 @@
   background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
 .aid-card.is-dark.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(87.9% 0.169 91.605); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent); }
 .aid-card.is-dark.aid-card--human { --fg: oklch(79.2% 0.209 151.711); --text: oklch(79.2% 0.209 151.711); --tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent); }
+.aid-card--hidden, .aid-card--homoglyph { width: 272px; max-width: calc(100vw - 16px); }
+.aid-card--hidden .aid-card__label, .aid-card--homoglyph .aid-card__label { white-space: nowrap; }
 .aid-card--hidden, .aid-card--homoglyph { --fg: oklch(57.7% 0.245 27.325); --text: oklch(50.5% 0.213 27.518); --tint: color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent); }
 .aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: oklch(70.4% 0.191 22.216); --text: oklch(70.4% 0.191 22.216); --tint: color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent); }
 .aid-card__head { display: flex; align-items: center; gap: 8px; }
@@ -678,6 +680,7 @@ ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join("");
     return out;
   }
   var CARD_WIDTH = 224;
+  var FLAG_CARD_WIDTH = 272;
   var CARD_HEIGHT = 96;
   var CARD_GAP = 8;
   var px = (n) => `${n.toFixed(1)}px`;
@@ -969,7 +972,7 @@ ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join("");
       return box.width === 0 && box.height === 0 ? null : { top: box.top + off.y, bottom: box.bottom + off.y };
     }
     /** Where a card goes for a line (page coordinates): above it unless there is no room, out of the caret's way. */
-    cardSpot(found) {
+    cardSpot(found, width = CARD_WIDTH) {
       const off = this.offset();
       const line = { top: found.top + off.y, bottom: found.bottom + off.y };
       const roomAbove = line.top - CARD_GAP - CARD_HEIGHT >= 8;
@@ -985,7 +988,7 @@ ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join("");
           above = true;
         }
       }
-      const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - CARD_WIDTH - 8);
+      const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - width - 8);
       return { left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above };
     }
     /** The drawn box of a flag under a point of the root's window; a caret is narrow, so it is a few pixels wider to hit. */
@@ -1013,7 +1016,7 @@ ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join("");
         return;
       }
       this.cardOpen = true;
-      this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box)) });
+      this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box), FLAG_CARD_WIDTH) });
     }
     /** Brings the next hidden character or look-alike letter into view and shows its card (the first one the first time). */
     reveal() {
