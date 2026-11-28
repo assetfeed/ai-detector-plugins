@@ -15,6 +15,7 @@ import { DEFAULT_ENDPOINT, DetectorError, ERRORS, errorLinks, escapeHtml, isDark
 import { VIEWS, createBar } from '@assetfeed/ai-detector-core/bar.js'
 import { createCard } from '@assetfeed/ai-detector-core/card.js'
 import { MarkPainter, layerCss } from '@assetfeed/ai-detector-core/layer.js'
+import { countFlags, createFlagScanner } from '@assetfeed/ai-detector-core/flags.js'
 import { LABEL, collectBlocks, kindOf, marksFor, percent } from '@assetfeed/ai-detector-core/marks.js'
 
 export { DEFAULT_ENDPOINT }
@@ -60,6 +61,7 @@ export default function plugin(editor) {
     let card = null
     let bar = null
     let dark = false
+    let flags = [] // hidden characters and look-alike letters of the text now
 
     async function send(text) {
         const custom = editor.options.get('aidetector_request')
@@ -124,13 +126,18 @@ export default function plugin(editor) {
             view,
             checkedAt: state?.checkedAt,
             dark: isDark(statusbar || editor.getContainer()),
+            flags: countFlags(flags),
             // The frame between the text and the status bar is see-through: the bar takes the status bar's colour.
             background: statusbar ? getComputedStyle(statusbar).backgroundColor : '',
         })
     }
 
     function paint() {
-        painter?.update({ marks: state?.marks, windows: state?.result?.windows, view })
+        if (flags.length > 0) {
+            mount()
+        }
+
+        painter?.update({ marks: state?.marks, windows: state?.result?.windows, view, flags })
         renderBar()
         editor.dispatch('AiDetectorStateChange')
     }
@@ -215,6 +222,10 @@ export default function plugin(editor) {
     }
 
     // An answer is for the text it was given: the first edit after it drops the marks, and the bar asks for a recheck.
+    // The scan makes no request: it runs on the text itself, after a pause, whatever the AI check did.
+    const scanner = createFlagScanner({ root: () => (editor.removed ? null : editor.getBody()), onChange: (found) => { flags = found; paint() } })
+
+    editor.on('input change undo redo SetContent init', scanner.schedule)
     editor.on('input change undo redo SetContent', () => {
         if (state && collectBlocks(editor.getBody()).map((block) => block.text).join('\n') !== state.text) {
             state = null
@@ -227,7 +238,7 @@ export default function plugin(editor) {
             const container = editor.getContainer()
             const statusbar = container.querySelector('.tox-statusbar')
 
-            bar = createBar({ doc: container.ownerDocument, scope: '.tox', t, onRun: check, onView: setView })
+            bar = createBar({ doc: container.ownerDocument, scope: '.tox', t, onRun: check, onView: setView, onFlags: revealFlag })
 
             if (statusbar) {
                 statusbar.before(bar.el)
@@ -239,10 +250,19 @@ export default function plugin(editor) {
     })
     editor.on('SkinLoaded', renderBar)
     editor.on('remove', () => {
+        scanner.destroy()
         painter?.destroy()
         card?.remove()
         bar?.remove()
     })
+
+    function revealFlag() {
+        if (view === 'off') {
+            setView(shown)
+        }
+
+        painter?.reveal()
+    }
 
     editor.addCommand('AiDetectorCheck', check)
     editor.addCommand('AiDetectorClear', clear)
@@ -262,8 +282,8 @@ export default function plugin(editor) {
         onAction: () => editor.execCommand('AiDetectorToggleMarks'),
         onSetup: (api) => {
             const sync = () => {
-                api.setEnabled(Boolean(state?.marks?.length))
-                api.setActive(Boolean(state?.marks?.length) && view !== 'off')
+                api.setEnabled(Boolean(state?.marks?.length) || flags.length > 0)
+                api.setActive((Boolean(state?.marks?.length) || flags.length > 0) && view !== 'off')
             }
 
             sync()

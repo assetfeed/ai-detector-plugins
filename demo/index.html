@@ -56,14 +56,20 @@
   <div id="portabletext-editor"></div>
 </main>
 <script>
-  const sample = fetch('sample.txt').then((r) => r.text())
+  const recorded = fetch('sample.txt').then((r) => r.text())
+  // Hidden characters and a look-alike letter, for the marks that need no check: a zero width space
+  // in "hidden", a narrow no-break space after "narrow", a Cyrillic а in the Latin word "paypal".
+  const MARKS_LINE = 'One more line to try: a zero\u200bwidth space hides in this sentence, a narrow\u202fno-break space sits here, and the word p\u0430ypal has a Cyrillic letter in it.'
+  const sample = recorded.then((text) => `${text.trim()}\n${MARKS_LINE}\n`)
   const answer = fetch('sample-result.json').then((r) => r.json())
 
   // The recorded answer for the sample text; any other text gets a message instead of a made-up result.
   async function replay({ text }) {
-    const lines = (await sample).trim().split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).join('\n')
+    const collapse = (l) => l.replace(/\s+/g, ' ').trim()
+    const lines = (await recorded).trim().split('\n').map(collapse).join('\n')
     await new Promise((resolve) => setTimeout(resolve, 700))
-    if (text !== lines) {
+    // The recorded answer covers the sample; the last line is not in its windows, so it stays unmarked.
+    if (text !== lines && text !== `${lines}\n${collapse(MARKS_LINE)}`) {
       // Same as the real API without a key: the plugin says a key is needed and links to where to get one.
       throw Object.assign(new Error(''), { status: 401 })
     }

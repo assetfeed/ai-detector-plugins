@@ -16,6 +16,7 @@ import { DEFAULT_ENDPOINT, DetectorError, ERRORS, errorLinks, isDark, requestChe
 import { VIEWS, createBar } from '@assetfeed/ai-detector-core/bar.js'
 import { createCard } from '@assetfeed/ai-detector-core/card.js'
 import { MarkPainter, layerCss } from '@assetfeed/ai-detector-core/layer.js'
+import { countFlags, createFlagScanner } from '@assetfeed/ai-detector-core/flags.js'
 import { collectBlocks, kindOf, marksFor, percent } from '@assetfeed/ai-detector-core/marks.js'
 import { format, joinBlocks, opaque } from './text.js'
 
@@ -76,6 +77,7 @@ export class AiDetector {
         let stale = false // the text changed after the last answer
         let answered = '' // the text of the current answer
         let marks = null
+        let flags = []
         let painter = null
         let card = null
         let bar = null
@@ -217,6 +219,7 @@ export class AiDetector {
                 },
             })
             restore = () => {
+                painter = card = null
                 layer.remove()
                 style.remove()
                 parent.style.cssText = previous.parent
@@ -232,6 +235,7 @@ export class AiDetector {
                 view: state.view,
                 checkedAt: state.checkedAt,
                 dark: holder ? isDark(holder) : false,
+                flags: countFlags(flags),
             })
         }
 
@@ -245,7 +249,11 @@ export class AiDetector {
             setState()
             state.kind = result ? kindOf(result) ?? 'unsure' : null
             state.percent = result ? percent(result.ai_fraction) : 0
-            painter?.update({ marks: marks ?? [], windows: result?.windows, view: state.view })
+            if (flags.length > 0) {
+                mount()
+            }
+
+            painter?.update({ marks: marks ?? [], windows: result?.windows, view: state.view, flags })
             renderBar()
             changed()
         }
@@ -332,7 +340,19 @@ export class AiDetector {
 
         // An answer is for the text it was given: the first edit after it drops the marks, and the bar asks for a recheck.
         // The same text in new elements (render() with the same data) keeps the answer on the elements that are there now.
+        const scanner = createFlagScanner({ root: dom, exclude: '.ce-toolbar,.ce-popover,.ce-inline-toolbar', onChange: (found) => { flags = found; paint() } })
+
+        function revealFlag() {
+            if (state.view === 'off') {
+                setView(shown)
+            }
+
+            painter?.reveal()
+        }
+
         const onMutation = () => {
+            scanner.schedule()
+
             const el = dom()
 
             if (!state.result || !el) {
@@ -364,6 +384,7 @@ export class AiDetector {
 
             observer = new MutationObserver(onMutation)
             observer.observe(el, { childList: true, characterData: true, subtree: true })
+            scanner.schedule()
 
             if (options.bar) {
                 const doc = holder.ownerDocument
@@ -376,7 +397,7 @@ export class AiDetector {
                     doc.head.appendChild(style)
                 }
 
-                bar = createBar({ doc, t, onRun: check, onView: setView })
+                bar = createBar({ doc, t, onRun: check, onView: setView, onFlags: revealFlag })
                 holder.after(bar.el)
                 renderBar()
             }
@@ -400,6 +421,7 @@ export class AiDetector {
             destroyed = true
             clearTimeout(noticeTimer)
             observer?.disconnect()
+            scanner.destroy()
             painter?.destroy()
             card?.remove()
             bar?.remove()

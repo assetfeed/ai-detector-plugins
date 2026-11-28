@@ -10,6 +10,7 @@ import { DEFAULT_ENDPOINT, DetectorError, ERRORS, errorLinks, isDark, requestChe
 import { VIEWS, createBar } from './bar.js'
 import { createCard } from './card.js'
 import { MarkPainter, layerCss } from './layer.js'
+import { countFlags, createFlagScanner } from './flags.js'
 import { kindOf, marksFor, percent } from './marks.js'
 import { format, joinBlocks, opaque } from './text.js'
 
@@ -69,8 +70,11 @@ export function createController(env, deps = {}) {
         checkedAt: null,
         /** The last message { message, type, link }, null when there is none. */
         notice: null,
+        /** How many hidden characters and look-alike letters the text has now: { hidden, homoglyph }. */
+        flags: { hidden: 0, homoglyph: 0 },
     }
 
+    let flags = []
     let busy = false
     let shown = 'highlight' // the view the marks toggle brings back
     let stale = false // the text changed after the last answer
@@ -234,6 +238,7 @@ export function createController(env, deps = {}) {
             view: state.view,
             checkedAt: state.checkedAt,
             dark: el ? isDark(el) : false,
+            flags: state.flags,
         })
     }
 
@@ -249,11 +254,12 @@ export function createController(env, deps = {}) {
             restore()
         }
 
-        if (result && !painter) {
+        if ((result || flags.length > 0) && !painter) {
             mount()
         }
 
-        painter?.update({ marks, windows: result?.windows, view: state.view })
+        state.flags = countFlags(flags)
+        painter?.update({ marks, windows: result?.windows, view: state.view, flags })
         renderBar()
         changed()
     }
@@ -345,6 +351,8 @@ export function createController(env, deps = {}) {
      * on the elements that are there now.
      */
     function refresh() {
+        scanner.schedule()
+
         if (destroyed || !state.result) {
             return
         }
@@ -363,6 +371,27 @@ export function createController(env, deps = {}) {
         paint()
     }
 
+    // Hidden characters and look-alike letters: found on the page's own text, no request, whatever the AI check did.
+    const scanner = createFlagScanner({
+        root,
+        exclude: env.exclude,
+        onChange: (found) => {
+            flags = found
+            paint()
+        },
+    })
+
+    /** Shows the next hidden character or look-alike letter; brings the marks back first if they are hidden. */
+    function revealFlag() {
+        if (state.view === 'off') {
+            setView(shown)
+        }
+
+        painter?.reveal?.()
+    }
+
+    scanner.schedule()
+
     if (options.bar && env.placeBar) {
         const el = root()
         const doc = el?.ownerDocument ?? document
@@ -375,7 +404,7 @@ export function createController(env, deps = {}) {
             doc.head.appendChild(style)
         }
 
-        bar = makeBar({ doc, t, onRun: check, onView: setView })
+        bar = makeBar({ doc, t, onRun: check, onView: setView, onFlags: revealFlag })
         env.placeBar(bar.el)
         renderBar()
     }
@@ -386,10 +415,14 @@ export function createController(env, deps = {}) {
         clear,
         setView,
         refresh,
+        revealFlag,
+        /** Looks for hidden characters now instead of after the pause. */
+        scan: scanner.scan,
         /** Removes the marks, the bar and every listener. */
         destroy() {
             destroyed = true
             clearTimeout(noticeTimer)
+            scanner.destroy()
             restore?.()
             bar?.remove()
             noticeEl?.remove()

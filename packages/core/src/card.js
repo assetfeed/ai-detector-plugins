@@ -18,6 +18,10 @@ const CSS = `
   background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
 .aid-card.is-dark.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(87.9% 0.169 91.605); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent); }
 .aid-card.is-dark.aid-card--human { --fg: oklch(79.2% 0.209 151.711); --text: oklch(79.2% 0.209 151.711); --tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent); }
+.aid-card--hidden, .aid-card--homoglyph { width: 272px; max-width: calc(100vw - 16px); }
+.aid-card--hidden .aid-card__label, .aid-card--homoglyph .aid-card__label { white-space: nowrap; }
+.aid-card--hidden, .aid-card--homoglyph { --fg: oklch(57.7% 0.245 27.325); --text: oklch(50.5% 0.213 27.518); --tint: color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent); }
+.aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: oklch(70.4% 0.191 22.216); --text: oklch(70.4% 0.191 22.216); --tint: color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent); }
 .aid-card__head { display: flex; align-items: center; gap: 8px; }
 .aid-card__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--tint); color: var(--text); }
 .aid-card__label { font-weight: 600; }
@@ -27,14 +31,20 @@ const CSS = `
 .aid-card__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); }
 .aid-card__share { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; font-weight: 500; color: #4b5563; font-variant-numeric: tabular-nums; }
 .aid-card.is-dark .aid-card__share { color: #c5c8cc; }
+.aid-card__name { margin: 8px 0 0; font-size: 12px; font-weight: 500; line-height: 1.35; color: #4b5563; overflow-wrap: anywhere; }
+.aid-card.is-dark .aid-card__name { color: #c5c8cc; }
+.aid-card__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: #5b6472; }
+.aid-card.is-dark .aid-card__hint { color: #a3a6ab; }
 .aid-card__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .aid-card { animation: none; } }
 `
 
-// Lucide Bot, User and CircleQuestionMark (ISC licence), 24px grid.
+// Lucide Bot, User, CircleQuestionMark, EyeOff and TriangleAlert (ISC licence), 24px grid.
 const ICONS = {
     ai: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
     human: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    hidden: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    homoglyph: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     unsure: '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
 }
 
@@ -68,6 +78,8 @@ export function createCard(dark) {
         el.innerHTML = `<div class="aid-card__head"><span class="aid-card__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[card.kind]}</svg></span>`
             + `<span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>`
             + (card.fill === null ? '' : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`)
+            + (card.name ? `<p class="aid-card__name">${escape(card.name)}</p>` : '')
+            + (card.hint ? `<p class="aid-card__hint">${escape(card.hint)}</p>` : '')
             + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : '')
         el.hidden = false
     }

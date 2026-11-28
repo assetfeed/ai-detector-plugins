@@ -6,6 +6,7 @@
 
 import { isDark } from '@assetfeed/ai-detector-core/api.js'
 import { createBar } from '@assetfeed/ai-detector-core/bar.js'
+import { createFlagScanner } from '@assetfeed/ai-detector-core/flags.js'
 import { collectBlocks } from '@assetfeed/ai-detector-core/marks.js'
 import { createController } from './controller.js'
 import { config, linkFor, painterFor, send, t } from './wp-common.js'
@@ -57,6 +58,9 @@ const controller = createController({
     send: (lines) => send(select('core/editor').getCurrentPostId(), lines),
 })
 
+// Hidden characters and look-alike letters: found on the canvas text itself, no request, whatever the AI check did.
+const scanner = createFlagScanner({ root, exclude: '.block-editor-default-block-appender', onChange: controller.setFlags })
+
 // An answer is for the text it was given: the first edit drops the marks, and the bar asks for a recheck. A block the editor
 // draws again (moved, converted) is a new element: the marks go on the blocks that are there now.
 let last = null
@@ -70,6 +74,7 @@ subscribe(() => {
     }
 
     last = key
+    scanner.schedule()
     clearTimeout(timer)
     timer = setTimeout(controller.sync, 200)
 })
@@ -78,7 +83,7 @@ function Panel() {
     const host = useRef(null)
 
     useEffect(() => {
-        const bar = createBar({ doc: document, scope: '.aid-wp', t, onRun: controller.check, onView: controller.setView })
+        const bar = createBar({ doc: document, scope: '.aid-wp', t, onRun: controller.check, onView: controller.setView, onFlags: controller.revealFlag })
         const render = (s) => bar.render({ ...s, dark: isDark(host.current), background: '' })
 
         host.current.appendChild(bar.el)
