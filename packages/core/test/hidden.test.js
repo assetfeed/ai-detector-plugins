@@ -12,14 +12,14 @@ test('format characters are hidden, with their names', () => {
     const found = findSuspicious('a​b⁠c﻿d­e‎f‮g⁦h⁢i')
 
     assert.deepEqual(found.map((h) => [h.codepoint, h.name]), [
-        ['U+200B', 'Zero width space'],
-        ['U+2060', 'Word joiner'],
-        ['U+FEFF', 'Zero width no-break space (BOM)'],
-        ['U+00AD', 'Soft hyphen'],
-        ['U+200E', 'Left-to-right mark'],
-        ['U+202E', 'Right-to-left override'],
-        ['U+2066', 'Left-to-right isolate'],
-        ['U+2062', 'Invisible times'],
+        ['U+200B', 'Zero-width space'],
+        ['U+2060', 'Invisible word joiner'],
+        ['U+FEFF', 'Zero-width no-break space (byte order mark)'],
+        ['U+00AD', 'Soft hyphen (invisible)'],
+        ['U+200E', 'Text-direction mark (left-to-right)'],
+        ['U+202E', 'Text-direction override (right-to-left)'],
+        ['U+2066', 'Text-direction isolate (left-to-right)'],
+        ['U+2062', 'Invisible multiplication sign'],
     ])
     assert.ok(found.every((h) => h.kind === 'hidden' && h.length === 1))
     assert.equal(found[0].index, 1)
@@ -30,7 +30,7 @@ test('spaces other than U+0020 and U+00A0 are hidden', () => {
 
     assert.deepEqual(found.map((h) => h.codepoint), ['U+202F', 'U+3000', 'U+2009', 'U+200A', 'U+2002', 'U+2003', 'U+1680', 'U+205F', 'U+2007'])
     assert.equal(found[0].name, 'Narrow no-break space')
-    assert.equal(found[1].name, 'Ideographic space')
+    assert.equal(found[1].name, 'Full-width space (ideographic)')
     assert.equal(found[2].name, 'Thin space')
 })
 
@@ -48,10 +48,10 @@ test('tag characters and the supplementary variation selectors are hidden, as on
     const found = findSuspicious('a\u{e0041}\u{e007f}b\u{e0100}c\u{e01ef}')
 
     assert.deepEqual(found.map((h) => [h.index, h.length, h.codepoint, h.name]), [
-        [1, 2, 'U+E0041', 'Tag character'],
-        [3, 2, 'U+E007F', 'Tag character'],
-        [6, 2, 'U+E0100', 'Variation selector'],
-        [9, 2, 'U+E01EF', 'Variation selector'],
+        [1, 2, 'U+E0041', 'Invisible tag character (A)'],
+        [3, 2, 'U+E007F', 'Invisible tag character (U+E007F)'],
+        [6, 2, 'U+E0100', 'Variation selector (invisible)'],
+        [9, 2, 'U+E01EF', 'Variation selector (invisible)'],
     ])
 })
 
@@ -92,8 +92,8 @@ test('Cyrillic and Greek look-alikes in a Latin word are flagged, with the scrip
     const found = findSuspicious('The cаt and the οwl')
 
     assert.deepEqual(found.map((h) => [h.kind, h.index, h.codepoint, h.name]), [
-        ['homoglyph', 5, 'U+0430', 'Cyrillic а (U+0430) in a Latin word'],
-        ['homoglyph', 16,'U+03BF', 'Greek ο (U+03BF) in a Latin word'],
+        ['homoglyph', 5, 'U+0430', 'Cyrillic letter а (U+0430), looks like Latin a'],
+        ['homoglyph', 16,'U+03BF', 'Greek letter ο (U+03BF), looks like Latin o'],
     ])
 })
 

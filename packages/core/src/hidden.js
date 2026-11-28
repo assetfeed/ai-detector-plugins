@@ -20,12 +20,12 @@ const LETTER_OR_MARK = /^[\p{L}\p{M}]$/u
 const LATIN = /^\p{Script=Latin}$/u
 const WORD_CHAR = /^[\p{L}\p{M}\p{N}\p{Cf}]$/u
 
-const CYRILLIC = 'аеорсухіјѕԁӏԛԝАВЕКМНОРСТХ'
-const GREEK = 'οαεικνρτυχΑΒΕΖΗΙΚΜΝΟΡΤΥΧ'
-const LOOK_ALIKE = new Map([
-    ...Array.from(CYRILLIC, (ch) => [ch, 'Cyrillic']),
-    ...Array.from(GREEK, (ch) => [ch, 'Greek']),
-])
+// Script -> letters that look like a Latin one, each followed by that Latin letter.
+const PAIRS = {
+    Cyrillic: ['аa', 'еe', 'оo', 'рp', 'сc', 'уy', 'хx', 'іi', 'јj', 'ѕs', 'ԁd', 'ӏl', 'ԛq', 'ԝw', 'АA', 'ВB', 'ЕE', 'КK', 'МM', 'НH', 'ОO', 'РP', 'СC', 'ТT', 'ХX'],
+    Greek: ['οo', 'αa', 'εe', 'ιi', 'κk', 'νv', 'ρp', 'τt', 'υu', 'χx', 'ΑA', 'ΒB', 'ΕE', 'ΖZ', 'ΗH', 'ΙI', 'ΚK', 'ΜM', 'ΝN', 'ΟO', 'ΡP', 'ΤT', 'ΥY', 'ΧX'],
+}
+const LOOK_ALIKE = new Map(Object.entries(PAIRS).flatMap(([script, list]) => list.map((pair) => [pair[0], { script, latin: pair[1] }])))
 
 const hex = (cp) => cp.toString(16).toUpperCase().padStart(4, '0')
 
@@ -37,7 +37,9 @@ function hiddenName(cp) {
     }
 
     if (cp >= 0xe0000 && cp <= 0xe007f) {
-        return RANGE_NAMES.tag
+        const low = cp - 0xe0000
+
+        return RANGE_NAMES.tag.replace('{0}', low > 0x20 && low < 0x7f ? String.fromCharCode(low) : `U+${key}`)
     }
 
     if ((cp >= 0xfe00 && cp <= 0xfe0f) || (cp >= 0xe0100 && cp <= 0xe01ef)) {
@@ -151,12 +153,12 @@ export function findSuspicious(text) {
 
         if (word.some((c) => LATIN.test(c.ch))) {
             for (const c of word) {
-                const script = LOOK_ALIKE.get(c.ch)
+                const like = LOOK_ALIKE.get(c.ch)
 
-                if (script) {
+                if (like) {
                     const code = hex(c.cp)
 
-                    out.push({ index: c.index, length: c.ch.length, kind: 'homoglyph', codepoint: `U+${code}`, name: FLAG_STRINGS.homoglyphName.replace('{0}', script).replace('{1}', c.ch).replace('{2}', code) })
+                    out.push({ index: c.index, length: c.ch.length, kind: 'homoglyph', codepoint: `U+${code}`, name: FLAG_STRINGS.homoglyphName.replace('{0}', like.script).replace('{1}', c.ch).replace('{2}', code).replace('{3}', like.latin) })
                 }
             }
         }

@@ -144,6 +144,7 @@ export function flagCard(flag, t) {
         label: t(flag.kind === 'hidden' ? FLAG_STRINGS.hiddenTitle : FLAG_STRINGS.homoglyphTitle),
         words: flag.codepoint,
         name: flag.name,
+        hint: t(flag.kind === 'hidden' ? FLAG_STRINGS.hiddenHint : FLAG_STRINGS.homoglyphHint),
         share: null,
         fill: null,
     }

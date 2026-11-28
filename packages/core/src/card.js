@@ -31,6 +31,8 @@ const CSS = `
 .aid-card.is-dark .aid-card__share { color: #c5c8cc; }
 .aid-card__name { margin: 8px 0 0; font-size: 12px; font-weight: 500; line-height: 1.35; color: #4b5563; overflow-wrap: anywhere; }
 .aid-card.is-dark .aid-card__name { color: #c5c8cc; }
+.aid-card__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: #5b6472; }
+.aid-card.is-dark .aid-card__hint { color: #a3a6ab; }
 .aid-card__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .aid-card { animation: none; } }
 `
@@ -75,6 +77,7 @@ export function createCard(dark) {
             + `<span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>`
             + (card.fill === null ? '' : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`)
             + (card.name ? `<p class="aid-card__name">${escape(card.name)}</p>` : '')
+            + (card.hint ? `<p class="aid-card__hint">${escape(card.hint)}</p>` : '')
             + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : '')
         el.hidden = false
     }

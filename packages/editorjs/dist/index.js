@@ -49,55 +49,56 @@ var FLAG_STRINGS = {
   hiddenMany: "{0} hidden characters",
   homoglyphOne: "1 look-alike letter",
   homoglyphMany: "{0} look-alike letters",
-  show: "Show the next one in the text",
-  // The name of a look-alike letter: script, the letter, its code point.
-  homoglyphName: "{0} {1} (U+{2}) in a Latin word"
+  show: "Show the next one",
+  hiddenHint: "You can't see it in the text. Worth removing.",
+  homoglyphHint: "Looks like a Latin letter but is a different character. Worth replacing.",
+  homoglyphName: "{0} letter {1} (U+{2}), looks like Latin {3}"
 };
 var CHARACTER_NAMES = {
-  "00AD": "Soft hyphen",
-  "061C": "Arabic letter mark",
-  "1680": "Ogham space mark",
-  "180E": "Mongolian vowel separator",
-  "2000": "En quad",
-  "2001": "Em quad",
-  "2002": "En space",
-  "2003": "Em space",
-  "2004": "Three-per-em space",
-  "2005": "Four-per-em space",
-  "2006": "Six-per-em space",
-  "2007": "Figure space",
-  "2008": "Punctuation space",
+  "00AD": "Soft hyphen (invisible)",
+  "061C": "Arabic text-direction mark",
+  "1680": "Ogham space",
+  "180E": "Invisible Mongolian vowel separator",
+  "2000": "Wide space (en quad)",
+  "2001": "Wide space (em quad)",
+  "2002": "Wide space (en)",
+  "2003": "Wide space (em)",
+  "2004": "Narrow space (three-per-em)",
+  "2005": "Narrow space (four-per-em)",
+  "2006": "Narrow space (six-per-em)",
+  "2007": "Number-width space (figure space)",
+  "2008": "Punctuation-width space",
   "2009": "Thin space",
   "200A": "Hair space",
-  "200B": "Zero width space",
-  "200C": "Zero width non-joiner",
-  "200D": "Zero width joiner",
-  "200E": "Left-to-right mark",
-  "200F": "Right-to-left mark",
+  "200B": "Zero-width space",
+  "200C": "Zero-width non-joiner",
+  "200D": "Zero-width joiner",
+  "200E": "Text-direction mark (left-to-right)",
+  "200F": "Text-direction mark (right-to-left)",
   "2028": "Line separator",
   "2029": "Paragraph separator",
-  "202A": "Left-to-right embedding",
-  "202B": "Right-to-left embedding",
-  "202C": "Pop directional formatting",
-  "202D": "Left-to-right override",
-  "202E": "Right-to-left override",
+  "202A": "Text-direction control (left-to-right)",
+  "202B": "Text-direction control (right-to-left)",
+  "202C": "Text-direction control (end)",
+  "202D": "Text-direction override (left-to-right)",
+  "202E": "Text-direction override (right-to-left)",
   "202F": "Narrow no-break space",
-  "205F": "Medium mathematical space",
-  "2060": "Word joiner",
-  "2061": "Function application",
-  "2062": "Invisible times",
+  "205F": "Medium space",
+  "2060": "Invisible word joiner",
+  "2061": "Invisible function sign",
+  "2062": "Invisible multiplication sign",
   "2063": "Invisible separator",
-  "2064": "Invisible plus",
-  "2066": "Left-to-right isolate",
-  "2067": "Right-to-left isolate",
-  "2068": "First strong isolate",
-  "2069": "Pop directional isolate",
-  "3000": "Ideographic space",
-  FEFF: "Zero width no-break space (BOM)"
+  "2064": "Invisible plus sign",
+  "2066": "Text-direction isolate (left-to-right)",
+  "2067": "Text-direction isolate (right-to-left)",
+  "2068": "Text-direction isolate (automatic)",
+  "2069": "Text-direction isolate (end)",
+  "3000": "Full-width space (ideographic)",
+  FEFF: "Zero-width no-break space (byte order mark)"
 };
 var RANGE_NAMES = {
-  tag: "Tag character",
-  variation: "Variation selector"
+  tag: "Invisible tag character ({0})",
+  variation: "Variation selector (invisible)"
 };
 
 // ../core/src/bar.js
@@ -265,6 +266,8 @@ var CSS2 = `
 .aid-card.is-dark .aid-card__share { color: #c5c8cc; }
 .aid-card__name { margin: 8px 0 0; font-size: 12px; font-weight: 500; line-height: 1.35; color: #4b5563; overflow-wrap: anywhere; }
 .aid-card.is-dark .aid-card__name { color: #c5c8cc; }
+.aid-card__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.35; color: #5b6472; }
+.aid-card.is-dark .aid-card__hint { color: #a3a6ab; }
 .aid-card__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .aid-card { animation: none; } }
 `;
@@ -295,7 +298,7 @@ function createCard(dark) {
     el2.className = `aid-card aid-card--${card.kind}${card.above ? " is-above" : ""}${dark() ? " is-dark" : ""}`;
     el2.style.left = `${card.left}px`;
     el2.style.top = `${card.top}px`;
-    el2.innerHTML = `<div class="aid-card__head"><span class="aid-card__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[card.kind]}</svg></span><span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>` + (card.fill === null ? "" : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`) + (card.name ? `<p class="aid-card__name">${escape(card.name)}</p>` : "") + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : "");
+    el2.innerHTML = `<div class="aid-card__head"><span class="aid-card__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[card.kind]}</svg></span><span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>` + (card.fill === null ? "" : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`) + (card.name ? `<p class="aid-card__name">${escape(card.name)}</p>` : "") + (card.hint ? `<p class="aid-card__hint">${escape(card.hint)}</p>` : "") + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : "");
     el2.hidden = false;
   };
   return { show, remove: () => el2.remove() };
@@ -307,12 +310,11 @@ var EMOJI = /^\p{Extended_Pictographic}$/u;
 var LETTER_OR_MARK = /^[\p{L}\p{M}]$/u;
 var LATIN = /^\p{Script=Latin}$/u;
 var WORD_CHAR = /^[\p{L}\p{M}\p{N}\p{Cf}]$/u;
-var CYRILLIC = "\u0430\u0435\u043E\u0440\u0441\u0443\u0445\u0456\u0458\u0455\u0501\u04CF\u051B\u051D\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425";
-var GREEK = "\u03BF\u03B1\u03B5\u03B9\u03BA\u03BD\u03C1\u03C4\u03C5\u03C7\u0391\u0392\u0395\u0396\u0397\u0399\u039A\u039C\u039D\u039F\u03A1\u03A4\u03A5\u03A7";
-var LOOK_ALIKE = new Map([
-  ...Array.from(CYRILLIC, (ch) => [ch, "Cyrillic"]),
-  ...Array.from(GREEK, (ch) => [ch, "Greek"])
-]);
+var PAIRS = {
+  Cyrillic: ["\u0430a", "\u0435e", "\u043Eo", "\u0440p", "\u0441c", "\u0443y", "\u0445x", "\u0456i", "\u0458j", "\u0455s", "\u0501d", "\u04CFl", "\u051Bq", "\u051Dw", "\u0410A", "\u0412B", "\u0415E", "\u041AK", "\u041CM", "\u041DH", "\u041EO", "\u0420P", "\u0421C", "\u0422T", "\u0425X"],
+  Greek: ["\u03BFo", "\u03B1a", "\u03B5e", "\u03B9i", "\u03BAk", "\u03BDv", "\u03C1p", "\u03C4t", "\u03C5u", "\u03C7x", "\u0391A", "\u0392B", "\u0395E", "\u0396Z", "\u0397H", "\u0399I", "\u039AK", "\u039CM", "\u039DN", "\u039FO", "\u03A1P", "\u03A4T", "\u03A5Y", "\u03A7X"]
+};
+var LOOK_ALIKE = new Map(Object.entries(PAIRS).flatMap(([script, list]) => list.map((pair) => [pair[0], { script, latin: pair[1] }])));
 var hex = (cp) => cp.toString(16).toUpperCase().padStart(4, "0");
 function hiddenName(cp) {
   const key = hex(cp);
@@ -320,7 +322,8 @@ function hiddenName(cp) {
     return CHARACTER_NAMES[key];
   }
   if (cp >= 917504 && cp <= 917631) {
-    return RANGE_NAMES.tag;
+    const low = cp - 917504;
+    return RANGE_NAMES.tag.replace("{0}", low > 32 && low < 127 ? String.fromCharCode(low) : `U+${key}`);
   }
   if (cp >= 65024 && cp <= 65039 || cp >= 917760 && cp <= 917999) {
     return RANGE_NAMES.variation;
@@ -397,10 +400,10 @@ function findSuspicious(text) {
     const word = chars.slice(n, end);
     if (word.some((c) => LATIN.test(c.ch))) {
       for (const c of word) {
-        const script = LOOK_ALIKE.get(c.ch);
-        if (script) {
+        const like = LOOK_ALIKE.get(c.ch);
+        if (like) {
           const code = hex(c.cp);
-          out.push({ index: c.index, length: c.ch.length, kind: "homoglyph", codepoint: `U+${code}`, name: FLAG_STRINGS.homoglyphName.replace("{0}", script).replace("{1}", c.ch).replace("{2}", code) });
+          out.push({ index: c.index, length: c.ch.length, kind: "homoglyph", codepoint: `U+${code}`, name: FLAG_STRINGS.homoglyphName.replace("{0}", like.script).replace("{1}", c.ch).replace("{2}", code).replace("{3}", like.latin) });
         }
       }
     }
@@ -499,6 +502,7 @@ function flagCard(flag, t2) {
     label: t2(flag.kind === "hidden" ? FLAG_STRINGS.hiddenTitle : FLAG_STRINGS.homoglyphTitle),
     words: flag.codepoint,
     name: flag.name,
+    hint: t2(flag.kind === "hidden" ? FLAG_STRINGS.hiddenHint : FLAG_STRINGS.homoglyphHint),
     share: null,
     fill: null
   };

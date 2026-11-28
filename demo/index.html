@@ -57,9 +57,9 @@
 </main>
 <script>
   const recorded = fetch('sample.txt').then((r) => r.text())
-  // DRAFT copy, pending SEO review. Hidden characters and a look-alike letter, for the marks that need no check: a zero width space
+  // Hidden characters and a look-alike letter, for the marks that need no check: a zero width space
   // in "hidden", a narrow no-break space after "narrow", a Cyrillic а in the Latin word "paypal".
-  const MARKS_LINE = 'One more line, for the marks that need no check: a zero\u200bwidth space hides in this sentence, a narrow\u202fno-break space sits here, and the word p\u0430ypal has a Cyrillic letter in it.'
+  const MARKS_LINE = 'One more line to try: a zero\u200bwidth space hides in this sentence, a narrow\u202fno-break space sits here, and the word p\u0430ypal has a Cyrillic letter in it.'
   const sample = recorded.then((text) => `${text.trim()}\n${MARKS_LINE}\n`)
   const answer = fetch('sample-result.json').then((r) => r.json())
 
