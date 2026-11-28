@@ -46,7 +46,7 @@ function hiddenName(cp) {
         return RANGE_NAMES.variation
     }
 
-    return `U+${key}`
+    return FLAG_STRINGS.hiddenTitle
 }
 
 function isHidden(ch, cp, prev, next) {

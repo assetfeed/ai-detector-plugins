@@ -329,7 +329,7 @@ function hiddenName(cp) {
   if (cp >= 65024 && cp <= 65039 || cp >= 917760 && cp <= 917999) {
     return RANGE_NAMES.variation;
   }
-  return `U+${key}`;
+  return FLAG_STRINGS.hiddenTitle;
 }
 function isHidden(ch, cp, prev, next) {
   const space = cp === 32 || cp === 160;

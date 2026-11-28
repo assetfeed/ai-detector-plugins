@@ -38,10 +38,10 @@ test('line and paragraph separators are hidden', () => {
     assert.deepEqual(findSuspicious('a b c').map((h) => h.name), ['Line separator', 'Paragraph separator'])
 })
 
-test('private use and unassigned code points are hidden, named by their code point', () => {
+test('private use and unassigned code points are hidden, named "Hidden character"', () => {
     const found = findSuspicious('ab͸c')
 
-    assert.deepEqual(found.map((h) => [h.codepoint, h.name]), [['U+E000', 'U+E000'], ['U+0378', 'U+0378']])
+    assert.deepEqual(found.map((h) => [h.codepoint, h.name]), [['U+E000', 'Hidden character'], ['U+0378', 'Hidden character']])
 })
 
 test('tag characters and the supplementary variation selectors are hidden, as one unit each', () => {
@@ -152,4 +152,8 @@ test('a variation selector or a skin tone before or after a joiner keeps it an e
     assert.deepEqual(findSuspicious('\u{1f468}\u{1f3fb}‍❤️‍\u{1f468}\u{1f3ff}'), [])
     assert.deepEqual(findSuspicious('❤️‍\u{1f525}'), [])
     assert.deepEqual(hits('a️‍b'), ['hidden:U+200D@2'])
+})
+
+test('an unassigned code point in a plane with no names still gets the plain name', () => {
+    assert.deepEqual(findSuspicious('a\u{e0080}b').map((h) => [h.codepoint, h.name]), [['U+E0080', 'Hidden character']])
 })
