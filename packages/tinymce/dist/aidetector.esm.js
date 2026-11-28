@@ -42,6 +42,65 @@ function isDark(el2) {
 }
 var escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+// ../core/src/flag-strings.js
+var FLAG_STRINGS = {
+  hiddenTitle: "Hidden character",
+  homoglyphTitle: "Look-alike letter",
+  hiddenOne: "1 hidden character",
+  hiddenMany: "{0} hidden characters",
+  homoglyphOne: "1 look-alike letter",
+  homoglyphMany: "{0} look-alike letters",
+  show: "Show the next one in the text",
+  // The name of a look-alike letter: script, the letter, its code point.
+  homoglyphName: "{0} {1} (U+{2}) in a Latin word"
+};
+var CHARACTER_NAMES = {
+  "00AD": "Soft hyphen",
+  "061C": "Arabic letter mark",
+  "1680": "Ogham space mark",
+  "180E": "Mongolian vowel separator",
+  "2000": "En quad",
+  "2001": "Em quad",
+  "2002": "En space",
+  "2003": "Em space",
+  "2004": "Three-per-em space",
+  "2005": "Four-per-em space",
+  "2006": "Six-per-em space",
+  "2007": "Figure space",
+  "2008": "Punctuation space",
+  "2009": "Thin space",
+  "200A": "Hair space",
+  "200B": "Zero width space",
+  "200C": "Zero width non-joiner",
+  "200D": "Zero width joiner",
+  "200E": "Left-to-right mark",
+  "200F": "Right-to-left mark",
+  "2028": "Line separator",
+  "2029": "Paragraph separator",
+  "202A": "Left-to-right embedding",
+  "202B": "Right-to-left embedding",
+  "202C": "Pop directional formatting",
+  "202D": "Left-to-right override",
+  "202E": "Right-to-left override",
+  "202F": "Narrow no-break space",
+  "205F": "Medium mathematical space",
+  "2060": "Word joiner",
+  "2061": "Function application",
+  "2062": "Invisible times",
+  "2063": "Invisible separator",
+  "2064": "Invisible plus",
+  "2066": "Left-to-right isolate",
+  "2067": "Right-to-left isolate",
+  "2068": "First strong isolate",
+  "2069": "Pop directional isolate",
+  "3000": "Ideographic space",
+  FEFF: "Zero width no-break space (BOM)"
+};
+var RANGE_NAMES = {
+  tag: "Tag character",
+  variation: "Variation selector"
+};
+
 // ../core/src/bar.js
 var CSS = `
 .tox .aid-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-top: 1px solid rgb(0 0 0 / .08);
@@ -58,6 +117,13 @@ var CSS = `
 .tox .aid-bar.is-dark .aid-badge--high .aid-badge__label { color: oklch(75% 0.183 55.934); }
 .tox .aid-badge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 .tox .aid-badge.is-busy .aid-badge__dot { animation: aid-pulse 1s ease-in-out infinite; }
+.tox .aid-flags { --fg: oklch(57.7% 0.245 27.325); display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: #fff; color: inherit; font: inherit; font-weight: 500; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); cursor: pointer; white-space: nowrap; }
+.tox .aid-flags:hover { box-shadow: 0 0 0 1px rgb(0 0 0 / .16); }
+.tox .aid-flags:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tox .aid-flags i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
+.tox .aid-bar.is-dark .aid-flags { --fg: oklch(70.4% 0.191 22.216); background: rgb(255 255 255 / .06); box-shadow: none; }
+.tox .aid-bar.is-dark .aid-flags:hover { background: rgb(255 255 255 / .12); }
 @keyframes aid-pulse { 50% { opacity: .25; } }
 .tox .aid-badge__meter { flex: none; width: 40px; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--fg) 20%, transparent); }
 .tox .aid-badge__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); }
@@ -91,7 +157,7 @@ var VIEWS = ["highlight", "bars", "off"];
 var VIEW_LABEL = { highlight: "Highlight passages", bars: "Side bars only", off: "Hide marks" };
 var LEVEL = { ai: "high", unsure: "mid", human: "low" };
 var el = (doc, tag, cls, attrs = {}) => Object.assign(doc.createElement(tag), cls ? { className: cls } : {}, attrs);
-function createBar({ doc, scope = "", t, onRun, onView }) {
+function createBar({ doc, scope = "", t, onRun, onView, onFlags }) {
   const styleId = `aid-bar-style${scope ? `-${scope.replace(/\W/g, "")}` : ""}`;
   if (!doc.getElementById(styleId)) {
     doc.head.appendChild(el(doc, "style", "", { id: styleId, textContent: CSS.replaceAll(".tox ", scope ? `${scope} ` : "") }));
@@ -102,6 +168,7 @@ function createBar({ doc, scope = "", t, onRun, onView }) {
   const label = el(doc, "span", "aid-badge__label");
   const meter = el(doc, "span", "aid-badge__meter");
   const fill = el(doc, "i");
+  const flagsButton = el(doc, "button", "aid-flags", { type: "button", hidden: true });
   const views = el(doc, "div", "aid-views", { role: "radiogroup" });
   const when = el(doc, "span", "aid-when");
   const run = el(doc, "button", "aid-run", { type: "button" });
@@ -128,7 +195,22 @@ function createBar({ doc, scope = "", t, onRun, onView }) {
     }
   });
   run.addEventListener("click", () => onRun());
-  bar.append(badge, views, el(doc, "span", "aid-spacer"), when, run);
+  flagsButton.addEventListener("click", () => onFlags?.());
+  bar.append(badge, flagsButton, views, el(doc, "span", "aid-spacer"), when, run);
+  function renderFlags(flags) {
+    const hidden = flags?.hidden ?? 0;
+    const homoglyph = flags?.homoglyph ?? 0;
+    const parts = [];
+    if (hidden > 0) {
+      parts.push(hidden === 1 ? t(FLAG_STRINGS.hiddenOne) : t(FLAG_STRINGS.hiddenMany, hidden));
+    }
+    if (homoglyph > 0) {
+      parts.push(homoglyph === 1 ? t(FLAG_STRINGS.homoglyphOne) : t(FLAG_STRINGS.homoglyphMany, homoglyph));
+    }
+    flagsButton.hidden = parts.length === 0;
+    flagsButton.replaceChildren(el(doc, "i"), doc.createTextNode(parts.join(", ")));
+    flagsButton.title = t(FLAG_STRINGS.show);
+  }
   function render(s) {
     bar.classList.toggle("is-dark", s.dark);
     bar.style.background = s.background || "";
@@ -149,6 +231,7 @@ function createBar({ doc, scope = "", t, onRun, onView }) {
     });
     when.hidden = !(s.checkedAt && s.status === "ok");
     when.textContent = s.checkedAt ? t("Checked {0}", s.checkedAt.toLocaleString()) : "";
+    renderFlags(s.flags);
     run.disabled = s.status === "busy";
     run.textContent = s.status === "idle" ? t("Check for AI writing") : t("Recheck");
   }
@@ -170,6 +253,8 @@ var CSS2 = `
   background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
 .aid-card.is-dark.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(87.9% 0.169 91.605); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent); }
 .aid-card.is-dark.aid-card--human { --fg: oklch(79.2% 0.209 151.711); --text: oklch(79.2% 0.209 151.711); --tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent); }
+.aid-card--hidden, .aid-card--homoglyph { --fg: oklch(57.7% 0.245 27.325); --text: oklch(50.5% 0.213 27.518); --tint: color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent); }
+.aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: oklch(70.4% 0.191 22.216); --text: oklch(70.4% 0.191 22.216); --tint: color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent); }
 .aid-card__head { display: flex; align-items: center; gap: 8px; }
 .aid-card__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--tint); color: var(--text); }
 .aid-card__label { font-weight: 600; }
@@ -179,12 +264,16 @@ var CSS2 = `
 .aid-card__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); }
 .aid-card__share { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; font-weight: 500; color: #4b5563; font-variant-numeric: tabular-nums; }
 .aid-card.is-dark .aid-card__share { color: #c5c8cc; }
+.aid-card__name { margin: 8px 0 0; font-size: 12px; font-weight: 500; line-height: 1.35; color: #4b5563; overflow-wrap: anywhere; }
+.aid-card.is-dark .aid-card__name { color: #c5c8cc; }
 .aid-card__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .aid-card { animation: none; } }
 `;
 var ICONS = {
   ai: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   human: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  hidden: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  homoglyph: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   unsure: '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>'
 };
 var escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -207,10 +296,90 @@ function createCard(dark) {
     el2.className = `aid-card aid-card--${card.kind}${card.above ? " is-above" : ""}${dark() ? " is-dark" : ""}`;
     el2.style.left = `${card.left}px`;
     el2.style.top = `${card.top}px`;
-    el2.innerHTML = `<div class="aid-card__head"><span class="aid-card__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[card.kind]}</svg></span><span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>` + (card.fill === null ? "" : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`) + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : "");
+    el2.innerHTML = `<div class="aid-card__head"><span class="aid-card__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[card.kind]}</svg></span><span class="aid-card__label">${escape(card.label)}</span><span class="aid-card__words">${escape(card.words)}</span></div>` + (card.fill === null ? "" : `<div class="aid-card__meter"><i style="width:${Math.max(card.fill, 2)}%"></i></div>`) + (card.name ? `<p class="aid-card__name">${escape(card.name)}</p>` : "") + (card.share ? `<p class="aid-card__share"><span class="aid-card__dot"></span>${escape(card.share)}</p>` : "");
     el2.hidden = false;
   };
   return { show, remove: () => el2.remove() };
+}
+
+// ../core/src/hidden.js
+var HIDDEN = /^[\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}\p{Zs}]$/u;
+var EMOJI = /^\p{Extended_Pictographic}$/u;
+var LETTER_OR_MARK = /^[\p{L}\p{M}]$/u;
+var LATIN = /^\p{Script=Latin}$/u;
+var WORD_CHAR = /^[\p{L}\p{M}\p{N}\p{Cf}]$/u;
+var CYRILLIC = "\u0430\u0435\u043E\u0440\u0441\u0443\u0445\u0456\u0458\u0455\u0501\u04CF\u051B\u051D\u0410\u0412\u0415\u041A\u041C\u041D\u041E\u0420\u0421\u0422\u0425";
+var GREEK = "\u03BF\u03B1\u03B5\u03B9\u03BA\u03BD\u03C1\u03C4\u03C5\u03C7\u0391\u0392\u0395\u0396\u0397\u0399\u039A\u039C\u039D\u039F\u03A1\u03A4\u03A5\u03A7";
+var LOOK_ALIKE = new Map([
+  ...Array.from(CYRILLIC, (ch) => [ch, "Cyrillic"]),
+  ...Array.from(GREEK, (ch) => [ch, "Greek"])
+]);
+var hex = (cp) => cp.toString(16).toUpperCase().padStart(4, "0");
+function hiddenName(cp) {
+  const key = hex(cp);
+  if (CHARACTER_NAMES[key]) {
+    return CHARACTER_NAMES[key];
+  }
+  if (cp >= 917504 && cp <= 917631) {
+    return RANGE_NAMES.tag;
+  }
+  if (cp >= 65024 && cp <= 65039 || cp >= 917760 && cp <= 917999) {
+    return RANGE_NAMES.variation;
+  }
+  return `U+${key}`;
+}
+function isHidden(ch, cp, prev, next) {
+  const space = cp === 32 || cp === 160;
+  if (space || !(HIDDEN.test(ch) || cp >= 917760 && cp <= 917999 || cp >= 917504 && cp <= 917631)) {
+    return false;
+  }
+  if (cp >= 126976 && cp <= 129791 && /^\p{Cn}$/u.test(ch)) {
+    return false;
+  }
+  if (cp === 8205 && (EMOJI.test(prev) || EMOJI.test(next))) {
+    return false;
+  }
+  if ((cp === 8204 || cp === 8205) && LETTER_OR_MARK.test(prev) && LETTER_OR_MARK.test(next) && !LATIN.test(prev) && !LATIN.test(next)) {
+    return false;
+  }
+  return true;
+}
+function findSuspicious(text) {
+  const chars = [];
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i);
+    const ch = String.fromCodePoint(cp);
+    chars.push({ ch, cp, index: i });
+    i += ch.length;
+  }
+  const out = [];
+  chars.forEach(({ ch, cp, index }, n) => {
+    if (isHidden(ch, cp, chars[n - 1]?.ch ?? "", chars[n + 1]?.ch ?? "")) {
+      out.push({ index, length: ch.length, kind: "hidden", codepoint: `U+${hex(cp)}`, name: hiddenName(cp) });
+    }
+  });
+  for (let n = 0; n < chars.length; ) {
+    if (!WORD_CHAR.test(chars[n].ch)) {
+      n++;
+      continue;
+    }
+    let end = n;
+    while (end < chars.length && WORD_CHAR.test(chars[end].ch)) {
+      end++;
+    }
+    const word = chars.slice(n, end);
+    if (word.some((c) => LATIN.test(c.ch))) {
+      for (const c of word) {
+        const script = LOOK_ALIKE.get(c.ch);
+        if (script) {
+          const code = hex(c.cp);
+          out.push({ index: c.index, length: c.ch.length, kind: "homoglyph", codepoint: `U+${code}`, name: FLAG_STRINGS.homoglyphName.replace("{0}", script).replace("{1}", c.ch).replace("{2}", code) });
+        }
+      }
+    }
+    n = end;
+  }
+  return out.sort((a, b) => a.index - b.index);
 }
 
 // ../core/src/marks.js
@@ -297,19 +466,148 @@ function markCard(kind, win, t) {
     fill
   };
 }
+function flagCard(flag, t) {
+  return {
+    kind: flag.kind,
+    label: t(flag.kind === "hidden" ? FLAG_STRINGS.hiddenTitle : FLAG_STRINGS.homoglyphTitle),
+    words: flag.codepoint,
+    name: flag.name,
+    share: null,
+    fill: null
+  };
+}
 var LABEL = { ai: "Likely AI", human: "Likely human", unsure: "Unsure" };
+
+// ../core/src/flags.js
+var EDITOR_INTERNALS = "[data-mce-bogus],[data-mce-caret],[data-slate-zero-width],[data-cke-filler],.ProseMirror-separator,.ProseMirror-trailingBreak,script,style";
+var CKEDITOR_FILLER = "\u2060".repeat(7);
+var MAX_DRAWN = 400;
+function scanFlags(root, { exclude = "" } = {}) {
+  const skip = [EDITOR_INTERNALS, exclude].filter(Boolean).join(",");
+  const found = [];
+  const unit = (el2) => {
+    let text = "";
+    let segments = [];
+    const flush = () => {
+      for (const hit of findSuspicious(text)) {
+        let at = segments.length - 1;
+        while (at > 0 && segments[at].start > hit.index) {
+          at--;
+        }
+        const segment = segments[at];
+        const offset = segment ? hit.index - segment.start : -1;
+        if (segment && offset >= 0 && offset < segment.node.data.length) {
+          found.push({ kind: hit.kind, codepoint: hit.codepoint, cp: parseInt(hit.codepoint.slice(2), 16), name: hit.name, node: segment.node, offset, length: hit.length });
+        }
+      }
+      text = "";
+      segments = [];
+    };
+    const walk = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === 3) {
+          const filler = child.data.startsWith(CKEDITOR_FILLER);
+          const placeholder = child.data === "\uFEFF" && node.textContent === "\uFEFF";
+          segments.push({ node: child, start: text.length });
+          text += placeholder ? " " : filler ? " ".repeat(CKEDITOR_FILLER.length) + child.data.slice(CKEDITOR_FILLER.length) : child.data;
+        } else if (child.nodeType === 1) {
+          if (child.matches(skip)) {
+            continue;
+          }
+          if (child.tagName === "BR") {
+            text += " ";
+          } else if (child.matches(BLOCKS)) {
+            flush();
+            unit(child);
+          } else {
+            walk(child);
+          }
+        }
+      }
+    };
+    walk(el2);
+    flush();
+  };
+  unit(root);
+  return found;
+}
+function countFlags(flags) {
+  const count = { hidden: 0, homoglyph: 0 };
+  for (const flag of flags) {
+    count[flag.kind]++;
+  }
+  return count;
+}
+function createFlagScanner({ root, onChange, exclude = "", delay = 400 }) {
+  let flags = [];
+  let timer = 0;
+  let observer = null;
+  let observed = null;
+  let destroyed = false;
+  function watch(el2) {
+    if (el2 === observed) {
+      return;
+    }
+    observer?.disconnect();
+    observer = null;
+    observed = el2;
+    const Observer = el2?.ownerDocument?.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+    if (el2 && Observer) {
+      observer = new Observer(schedule);
+      observer.observe(el2, { childList: true, characterData: true, subtree: true });
+    }
+  }
+  function scan() {
+    clearTimeout(timer);
+    timer = 0;
+    if (destroyed) {
+      return flags;
+    }
+    const el2 = root()?.isConnected ? root() : null;
+    const next = el2 ? scanFlags(el2, { exclude }) : [];
+    const changed = next.length > 0 || flags.length > 0;
+    watch(el2);
+    flags = next;
+    if (changed) {
+      onChange(flags);
+    }
+    return flags;
+  }
+  function schedule() {
+    if (destroyed) {
+      return;
+    }
+    watch(root()?.isConnected ? root() : null);
+    clearTimeout(timer);
+    timer = setTimeout(scan, delay);
+  }
+  return {
+    schedule,
+    scan,
+    flags: () => flags,
+    destroy() {
+      destroyed = true;
+      clearTimeout(timer);
+      observer?.disconnect();
+      observer = null;
+      flags = [];
+    }
+  };
+}
 
 // ../core/src/layer.js
 var PALETTE = {
   light: {
     ai: { accent: "oklch(64.6% 0.222 41.116)", bar: "color-mix(in oklab, oklch(70.5% 0.213 47.604) 85%, #fff)", tint: "color-mix(in srgb, oklch(64.6% 0.222 41.116) 15%, transparent)" },
     unsure: { accent: "oklch(82.8% 0.189 84.429)", bar: "oklch(87.9% 0.169 91.605)", tint: "color-mix(in srgb, oklch(82.8% 0.189 84.429) 22%, transparent)" },
-    human: { accent: "oklch(62.7% 0.194 149.214)", bar: "color-mix(in oklab, oklch(72.3% 0.219 149.579) 75%, #fff)", tint: "color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent)" }
+    human: { accent: "oklch(62.7% 0.194 149.214)", bar: "color-mix(in oklab, oklch(72.3% 0.219 149.579) 75%, #fff)", tint: "color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent)" },
+    flag: { accent: "oklch(57.7% 0.245 27.325)", tint: "color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent)" }
   },
   dark: {
     ai: { accent: "oklch(75% 0.183 55.934)", bar: "color-mix(in oklab, oklch(75% 0.183 55.934) 85%, transparent)", tint: "color-mix(in srgb, oklch(75% 0.183 55.934) 17%, transparent)" },
     unsure: { accent: "oklch(82.8% 0.189 84.429)", bar: "color-mix(in oklab, oklch(87.9% 0.169 91.605) 80%, transparent)", tint: "color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent)" },
-    human: { accent: "oklch(79.2% 0.209 151.711)", bar: "color-mix(in oklab, oklch(79.2% 0.209 151.711) 80%, transparent)", tint: "color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent)" }
+    human: { accent: "oklch(79.2% 0.209 151.711)", bar: "color-mix(in oklab, oklch(79.2% 0.209 151.711) 80%, transparent)", tint: "color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent)" },
+    flag: { accent: "oklch(70.4% 0.191 22.216)", tint: "color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent)" }
   }
 };
 function layerCss(dark) {
@@ -320,7 +618,12 @@ ${s} { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events:
 ${s} > * { position: absolute; display: block; margin: 0; padding: 0; }
 ${s} > b { z-index: 0; border-radius: 4px; }
 ${s} > i { z-index: 2; width: 4px; border-radius: 999px; }
-${s} > u { z-index: 2; height: 1.5px; border-radius: 1px; text-decoration: none; }` + ["ai", "unsure", "human"].map((kind) => `
+${s} > u { z-index: 2; height: 1.5px; border-radius: 1px; text-decoration: none; }
+${s} > s { z-index: 3; text-decoration: none; }
+${s} > s[data-zero] { width: 2px; border-radius: 1px; background: ${p.flag.accent}; }
+${s} > s[data-zero]::before { content: ''; position: absolute; top: -3px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: ${p.flag.accent}; }
+${s} > s[data-box] { border-radius: 3px; background: ${p.flag.tint}; box-shadow: inset 0 0 0 1px ${p.flag.accent}; }
+${s} > s[data-box][data-kind="homoglyph"] { box-shadow: inset 0 -2px 0 ${p.flag.accent}; }` + ["ai", "unsure", "human"].map((kind) => `
 ${s} > i[data-kind="${kind}"] { background: ${p[kind].bar}; }
 ${s} > b[data-kind="${kind}"] { background: ${p[kind].tint}; }
 ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join("");
@@ -369,6 +672,11 @@ var MarkPainter = class {
     this.windows = [];
     this.view = "highlight";
     this.markOf = /* @__PURE__ */ new Map();
+    this.flags = [];
+    this.flagBoxes = [];
+    this.hoverFlag = null;
+    this.revealed = -1;
+    this.revealTimer = null;
     this.hoverWindow = -1;
     this.hoverEl = null;
     this.hoverTimer = null;
@@ -401,14 +709,22 @@ var MarkPainter = class {
     }
     this.doc.fonts?.[method]?.("loadingdone", this.schedule);
   }
-  /** marks: [{ el, kind, window, index }] in document order; windows: the stored answer's windows; view: highlight | bars | off. */
-  update({ marks, windows, view }) {
+  /**
+   * marks: [{ el, kind, window, index }] in document order; windows: the stored answer's windows; view: highlight | bars | off;
+   * flags: the hidden characters and look-alike letters of scanFlags(), drawn in every view but off.
+   */
+  update({ marks, windows, view, flags }) {
     this.marks = marks || [];
     this.windows = windows || [];
     this.view = view || "highlight";
+    this.flags = flags || [];
     this.markOf = new Map(this.marks.map((mark) => [mark.el, mark]));
     if (this.view === "off" || this.hoverEl && !this.markOf.has(this.hoverEl)) {
       this.endHover();
+    }
+    if (this.view === "off" || this.hoverFlag && !this.flags.includes(this.hoverFlag)) {
+      this.hoverFlag = null;
+      this.closeCard();
     }
     this.schedule();
   }
@@ -437,8 +753,48 @@ var MarkPainter = class {
     }
     return mergeLineRects(range.getClientRects());
   }
+  /** The client rects of a flag's character, or none when the text moved on since the scan. */
+  flagRects(flag) {
+    const { node, offset, length } = flag;
+    if (!node.isConnected || offset + length > node.data.length || node.data.codePointAt(offset) !== flag.cp) {
+      return [];
+    }
+    const range = this.doc.createRange();
+    range.setStart(node, offset);
+    range.setEnd(node, offset + length);
+    return Array.from(range.getClientRects()).filter((r) => r.bottom - r.top >= 1);
+  }
+  /** The shapes of the hidden characters and look-alikes; fills flagBoxes for the pointer and the card. */
+  drawFlags(out, dx, dy) {
+    const boxes = [];
+    let drawn = 0;
+    let last = null;
+    for (const flag of this.flags) {
+      if (drawn >= MAX_DRAWN) {
+        break;
+      }
+      for (const r of this.flagRects(flag)) {
+        const zero = r.right - r.left < 1;
+        const box = { flag, left: r.left + dx, top: r.top + dy, right: r.right + dx, bottom: r.bottom + dy };
+        boxes.push(box);
+        if (zero && last && Math.abs(last.left - box.left) < 1 && Math.abs(last.top - box.top) < 1) {
+          continue;
+        }
+        last = zero ? box : null;
+        drawn++;
+        out.push(zero ? `<s data-zero data-kind="${flag.kind}" style="left:${px(r.left + dx - 1)};top:${px(r.top + dy)};height:${px(Math.max(r.bottom - r.top, 8))}"></s>` : `<s data-box data-kind="${flag.kind}" style="left:${px(r.left + dx - 1)};top:${px(r.top + dy)};width:${px(r.right - r.left + 2)};height:${px(r.bottom - r.top)}"></s>`);
+      }
+    }
+    this.flagBoxes = boxes;
+  }
   draw() {
     const out = [];
+    this.flagBoxes = [];
+    if (this.view !== "off" && this.flags.length > 0 && this.root.isConnected) {
+      const { dx, dy } = this.place();
+      this.clip(dx, dy);
+      this.drawFlags(out, dx, dy);
+    }
     if (this.view !== "off" && this.marks.length > 0 && this.root.isConnected) {
       const { dx, dy, barX } = this.place();
       this.clip(dx, dy);
@@ -521,8 +877,19 @@ var MarkPainter = class {
       this.endHover();
       return;
     }
-    const mark = this.markAt(event.target) ?? this.markAtY(event.clientY);
     this.pointer = { x: event.clientX, y: event.clientY };
+    const hit = this.flagAt(event.clientX, event.clientY);
+    if (hit?.flag !== this.hoverFlag) {
+      this.hoverFlag = hit?.flag ?? null;
+      this.closeCard();
+      if (hit) {
+        this.hoverTimer = setTimeout(() => this.openFlagCard(hit), 250);
+      }
+    }
+    if (hit) {
+      return;
+    }
+    const mark = this.markAt(event.target) ?? this.markAtY(event.clientY);
     if (!mark) {
       clearTimeout(this.hoverTimer);
       this.hoverTimer = null;
@@ -552,6 +919,7 @@ var MarkPainter = class {
   endHover() {
     this.closeCard();
     this.hoverEl = null;
+    this.hoverFlag = null;
     if (this.hoverWindow !== -1) {
       this.hoverWindow = -1;
       this.schedule();
@@ -567,18 +935,8 @@ var MarkPainter = class {
     const box = range.getClientRects()[0] ?? range.getBoundingClientRect();
     return box.width === 0 && box.height === 0 ? null : { top: box.top + off.y, bottom: box.bottom + off.y };
   }
-  openCard() {
-    this.hoverTimer = null;
-    const mark = this.hoverEl ? this.markOf.get(this.hoverEl) : null;
-    const win = mark ? this.windows[mark.window] : null;
-    if (!mark || !win || !mark.el.isConnected) {
-      return;
-    }
-    const lines = this.ownLineBoxes(mark.el);
-    const found = lines.find((l) => this.pointer.y >= l.top - 4 && this.pointer.y <= l.bottom + 4) ?? lines[0];
-    if (!found) {
-      return;
-    }
+  /** Where a card goes for a line (page coordinates): above it unless there is no room, out of the caret's way. */
+  cardSpot(found) {
     const off = this.offset();
     const line = { top: found.top + off.y, bottom: found.bottom + off.y };
     const roomAbove = line.top - CARD_GAP - CARD_HEIGHT >= 8;
@@ -595,10 +953,75 @@ var MarkPainter = class {
       }
     }
     const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - CARD_WIDTH - 8);
+    return { left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above };
+  }
+  /** The drawn box of a flag under a point of the root's window; a caret is narrow, so it is a few pixels wider to hit. */
+  flagAt(x, y) {
+    if (this.flagBoxes.length === 0) {
+      return null;
+    }
+    const { dx, dy } = this.place();
+    for (let i = this.flagBoxes.length - 1; i >= 0; i--) {
+      const b = this.flagBoxes[i];
+      if (x + dx >= b.left - 4 && x + dx <= b.right + 4 && y + dy >= b.top - 1 && y + dy <= b.bottom + 1) {
+        return b;
+      }
+    }
+    return null;
+  }
+  /** A flag's box in the root window's client coordinates now. */
+  clientBox(box) {
+    const { dx, dy } = this.place();
+    return { left: box.left - dx, top: box.top - dy, right: box.right - dx, bottom: box.bottom - dy };
+  }
+  openFlagCard(box) {
+    this.hoverTimer = null;
+    if (!box.flag.node.isConnected || this.view === "off") {
+      return;
+    }
     this.cardOpen = true;
-    this.onCard({ ...markCard(mark.kind, win, this.t), left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above });
+    this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box)) });
+  }
+  /** Brings the next hidden character or look-alike letter into view and shows its card (the first one the first time). */
+  reveal() {
+    const live = this.flags.filter((flag2) => flag2.node.isConnected);
+    if (live.length === 0) {
+      return;
+    }
+    this.revealed = (this.revealed + 1) % live.length;
+    const flag = live[this.revealed];
+    flag.node.parentElement?.scrollIntoView?.({ block: "center", inline: "nearest" });
+    clearTimeout(this.revealTimer);
+    this.revealTimer = setTimeout(() => {
+      this.schedule();
+      this.win.requestAnimationFrame(() => {
+        const box = this.flagBoxes.find((b) => b.flag === flag);
+        if (box) {
+          const c = this.clientBox(box);
+          this.pointer = { x: (c.left + c.right) / 2, y: (c.top + c.bottom) / 2 };
+          this.hoverFlag = flag;
+          this.openFlagCard(box);
+        }
+      });
+    }, 160);
+  }
+  openCard() {
+    this.hoverTimer = null;
+    const mark = this.hoverEl ? this.markOf.get(this.hoverEl) : null;
+    const win = mark ? this.windows[mark.window] : null;
+    if (!mark || !win || !mark.el.isConnected) {
+      return;
+    }
+    const lines = this.ownLineBoxes(mark.el);
+    const found = lines.find((l) => this.pointer.y >= l.top - 4 && this.pointer.y <= l.bottom + 4) ?? lines[0];
+    if (!found) {
+      return;
+    }
+    this.cardOpen = true;
+    this.onCard({ ...markCard(mark.kind, win, this.t), ...this.cardSpot(found) });
   }
   destroy() {
+    clearTimeout(this.revealTimer);
     this.closeCard();
     this.area.removeEventListener("pointermove", this.onMove);
     this.area.removeEventListener("pointerleave", this.endHover);
@@ -644,6 +1067,7 @@ function plugin(editor) {
   let card = null;
   let bar = null;
   let dark = false;
+  let flags = [];
   async function send(text) {
     const custom = editor.options.get("aidetector_request");
     if (custom) {
@@ -693,12 +1117,16 @@ function plugin(editor) {
       view,
       checkedAt: state?.checkedAt,
       dark: isDark(statusbar || editor.getContainer()),
+      flags: countFlags(flags),
       // The frame between the text and the status bar is see-through: the bar takes the status bar's colour.
       background: statusbar ? getComputedStyle(statusbar).backgroundColor : ""
     });
   }
   function paint() {
-    painter?.update({ marks: state?.marks, windows: state?.result?.windows, view });
+    if (flags.length > 0) {
+      mount();
+    }
+    painter?.update({ marks: state?.marks, windows: state?.result?.windows, view, flags });
     renderBar();
     editor.dispatch("AiDetectorStateChange");
   }
@@ -761,6 +1189,11 @@ function plugin(editor) {
       }
     }
   }
+  const scanner = createFlagScanner({ root: () => editor.removed ? null : editor.getBody(), onChange: (found) => {
+    flags = found;
+    paint();
+  } });
+  editor.on("input change undo redo SetContent init", scanner.schedule);
   editor.on("input change undo redo SetContent", () => {
     if (state && collectBlocks(editor.getBody()).map((block) => block.text).join("\n") !== state.text) {
       state = null;
@@ -772,7 +1205,7 @@ function plugin(editor) {
     if (!editor.inline) {
       const container = editor.getContainer();
       const statusbar = container.querySelector(".tox-statusbar");
-      bar = createBar({ doc: container.ownerDocument, scope: ".tox", t, onRun: check, onView: setView });
+      bar = createBar({ doc: container.ownerDocument, scope: ".tox", t, onRun: check, onView: setView, onFlags: revealFlag });
       if (statusbar) {
         statusbar.before(bar.el);
       } else {
@@ -783,10 +1216,17 @@ function plugin(editor) {
   });
   editor.on("SkinLoaded", renderBar);
   editor.on("remove", () => {
+    scanner.destroy();
     painter?.destroy();
     card?.remove();
     bar?.remove();
   });
+  function revealFlag() {
+    if (view === "off") {
+      setView(shown);
+    }
+    painter?.reveal();
+  }
   editor.addCommand("AiDetectorCheck", check);
   editor.addCommand("AiDetectorClear", clear);
   editor.addCommand("AiDetectorToggleMarks", () => setView(view === "off" ? shown : "off"));
@@ -804,8 +1244,8 @@ function plugin(editor) {
     onAction: () => editor.execCommand("AiDetectorToggleMarks"),
     onSetup: (api) => {
       const sync = () => {
-        api.setEnabled(Boolean(state?.marks?.length));
-        api.setActive(Boolean(state?.marks?.length) && view !== "off");
+        api.setEnabled(Boolean(state?.marks?.length) || flags.length > 0);
+        api.setActive((Boolean(state?.marks?.length) || flags.length > 0) && view !== "off");
       };
       sync();
       editor.on("AiDetectorStateChange", sync);

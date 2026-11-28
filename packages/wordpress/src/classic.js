@@ -6,6 +6,7 @@
 
 import { isDark } from '@assetfeed/ai-detector-core/api.js'
 import { createBar } from '@assetfeed/ai-detector-core/bar.js'
+import { createFlagScanner } from '@assetfeed/ai-detector-core/flags.js'
 import { collectBlocks } from '@assetfeed/ai-detector-core/marks.js'
 import { createController } from './controller.js'
 import { linkFor, painterFor, send, t } from './wp-common.js'
@@ -69,7 +70,7 @@ function init(box) {
         painter: painterFor(() => visual()?.iframeElement ?? null, left),
         send: (lines) => send(Number(document.getElementById('post_ID')?.value), lines),
     })
-    const bar = createBar({ doc: document, scope: '.aid-wp', t, onRun: () => { notice.hidden = true; controller.check() }, onView: controller.setView })
+    const bar = createBar({ doc: document, scope: '.aid-wp', t, onRun: () => { notice.hidden = true; controller.check() }, onView: controller.setView, onFlags: controller.revealFlag })
     const render = (s) => bar.render({ ...s, dark: isDark(box), background: '' })
 
     box.appendChild(bar.el)
@@ -77,8 +78,14 @@ function init(box) {
     controller.subscribe(render)
 
     // An answer is for the text it was given: the first edit drops the marks and the bar asks for a recheck.
+    // Hidden characters and look-alike letters of the Visual editor, found on its text: no request, no credits.
+    const scanner = createFlagScanner({ root: () => visual()?.getBody() ?? null, onChange: controller.setFlags })
+
+    scanner.schedule()
+
     let timer = 0
     const sync = () => {
+        scanner.schedule()
         clearTimeout(timer)
         timer = setTimeout(controller.sync, 200)
     }

@@ -13,7 +13,8 @@
  * the tints go under it, the bars and underlines over it.
  */
 
-import { innerBlock, isTinted, markCard } from './marks.js'
+import { MAX_DRAWN } from './flags.js'
+import { flagCard, innerBlock, isTinted, markCard } from './marks.js'
 
 // The colours of the marks (orange AI, amber unsure, green human), light and dark.
 const PALETTE = {
@@ -21,11 +22,13 @@ const PALETTE = {
         ai: { accent: 'oklch(64.6% 0.222 41.116)', bar: 'color-mix(in oklab, oklch(70.5% 0.213 47.604) 85%, #fff)', tint: 'color-mix(in srgb, oklch(64.6% 0.222 41.116) 15%, transparent)' },
         unsure: { accent: 'oklch(82.8% 0.189 84.429)', bar: 'oklch(87.9% 0.169 91.605)', tint: 'color-mix(in srgb, oklch(82.8% 0.189 84.429) 22%, transparent)' },
         human: { accent: 'oklch(62.7% 0.194 149.214)', bar: 'color-mix(in oklab, oklch(72.3% 0.219 149.579) 75%, #fff)', tint: 'color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent)' },
+        flag: { accent: 'oklch(57.7% 0.245 27.325)', tint: 'color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent)' },
     },
     dark: {
         ai: { accent: 'oklch(75% 0.183 55.934)', bar: 'color-mix(in oklab, oklch(75% 0.183 55.934) 85%, transparent)', tint: 'color-mix(in srgb, oklch(75% 0.183 55.934) 17%, transparent)' },
         unsure: { accent: 'oklch(82.8% 0.189 84.429)', bar: 'color-mix(in oklab, oklch(87.9% 0.169 91.605) 80%, transparent)', tint: 'color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent)' },
         human: { accent: 'oklch(79.2% 0.209 151.711)', bar: 'color-mix(in oklab, oklch(79.2% 0.209 151.711) 80%, transparent)', tint: 'color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent)' },
+        flag: { accent: 'oklch(70.4% 0.191 22.216)', tint: 'color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent)' },
     },
 }
 
@@ -39,7 +42,12 @@ ${s} { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events:
 ${s} > * { position: absolute; display: block; margin: 0; padding: 0; }
 ${s} > b { z-index: 0; border-radius: 4px; }
 ${s} > i { z-index: 2; width: 4px; border-radius: 999px; }
-${s} > u { z-index: 2; height: 1.5px; border-radius: 1px; text-decoration: none; }` + ['ai', 'unsure', 'human'].map((kind) => `
+${s} > u { z-index: 2; height: 1.5px; border-radius: 1px; text-decoration: none; }
+${s} > s { z-index: 3; text-decoration: none; }
+${s} > s[data-zero] { width: 2px; border-radius: 1px; background: ${p.flag.accent}; }
+${s} > s[data-zero]::before { content: ''; position: absolute; top: -3px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: ${p.flag.accent}; }
+${s} > s[data-box] { border-radius: 3px; background: ${p.flag.tint}; box-shadow: inset 0 0 0 1px ${p.flag.accent}; }
+${s} > s[data-box][data-kind="homoglyph"] { box-shadow: inset 0 -2px 0 ${p.flag.accent}; }` + ['ai', 'unsure', 'human'].map((kind) => `
 ${s} > i[data-kind="${kind}"] { background: ${p[kind].bar}; }
 ${s} > b[data-kind="${kind}"] { background: ${p[kind].tint}; }
 ${s} > u[data-kind="${kind}"] { background: ${p[kind].accent}; }`).join('')
@@ -101,6 +109,11 @@ export class MarkPainter {
         this.windows = []
         this.view = 'highlight'
         this.markOf = new Map()
+        this.flags = []
+        this.flagBoxes = []
+        this.hoverFlag = null
+        this.revealed = -1
+        this.revealTimer = null
         this.hoverWindow = -1
         this.hoverEl = null
         this.hoverTimer = null
@@ -143,15 +156,24 @@ export class MarkPainter {
         this.doc.fonts?.[method]?.('loadingdone', this.schedule)
     }
 
-    /** marks: [{ el, kind, window, index }] in document order; windows: the stored answer's windows; view: highlight | bars | off. */
-    update({ marks, windows, view }) {
+    /**
+     * marks: [{ el, kind, window, index }] in document order; windows: the stored answer's windows; view: highlight | bars | off;
+     * flags: the hidden characters and look-alike letters of scanFlags(), drawn in every view but off.
+     */
+    update({ marks, windows, view, flags }) {
         this.marks = marks || []
         this.windows = windows || []
         this.view = view || 'highlight'
+        this.flags = flags || []
         this.markOf = new Map(this.marks.map((mark) => [mark.el, mark]))
 
         if (this.view === 'off' || (this.hoverEl && !this.markOf.has(this.hoverEl))) {
             this.endHover()
+        }
+
+        if (this.view === 'off' || (this.hoverFlag && !this.flags.includes(this.hoverFlag))) {
+            this.hoverFlag = null
+            this.closeCard()
         }
 
         this.schedule()
@@ -191,8 +213,67 @@ export class MarkPainter {
         return mergeLineRects(range.getClientRects())
     }
 
+    /** The client rects of a flag's character, or none when the text moved on since the scan. */
+    flagRects(flag) {
+        const { node, offset, length } = flag
+
+        if (!node.isConnected || offset + length > node.data.length || node.data.codePointAt(offset) !== flag.cp) {
+            return []
+        }
+
+        const range = this.doc.createRange()
+
+        range.setStart(node, offset)
+        range.setEnd(node, offset + length)
+
+        return Array.from(range.getClientRects()).filter((r) => r.bottom - r.top >= 1)
+    }
+
+    /** The shapes of the hidden characters and look-alikes; fills flagBoxes for the pointer and the card. */
+    drawFlags(out, dx, dy) {
+        const boxes = []
+        let drawn = 0
+        let last = null
+
+        for (const flag of this.flags) {
+            if (drawn >= MAX_DRAWN) {
+                break
+            }
+
+            for (const r of this.flagRects(flag)) {
+                const zero = r.right - r.left < 1
+                // In the layer's coordinates, so they stay true when the page scrolls without a redraw.
+                const box = { flag, left: r.left + dx, top: r.top + dy, right: r.right + dx, bottom: r.bottom + dy }
+
+                boxes.push(box)
+
+                // Zero width characters side by side (a run of tag characters) get one caret.
+                if (zero && last && Math.abs(last.left - box.left) < 1 && Math.abs(last.top - box.top) < 1) {
+                    continue
+                }
+
+                last = zero ? box : null
+                drawn++
+                out.push(zero
+                    ? `<s data-zero data-kind="${flag.kind}" style="left:${px(r.left + dx - 1)};top:${px(r.top + dy)};height:${px(Math.max(r.bottom - r.top, 8))}"></s>`
+                    : `<s data-box data-kind="${flag.kind}" style="left:${px(r.left + dx - 1)};top:${px(r.top + dy)};width:${px(r.right - r.left + 2)};height:${px(r.bottom - r.top)}"></s>`)
+            }
+        }
+
+        this.flagBoxes = boxes
+    }
+
     draw() {
         const out = []
+
+        this.flagBoxes = []
+
+        if (this.view !== 'off' && this.flags.length > 0 && this.root.isConnected) {
+            const { dx, dy } = this.place()
+
+            this.clip(dx, dy)
+            this.drawFlags(out, dx, dy)
+        }
 
         if (this.view !== 'off' && this.marks.length > 0 && this.root.isConnected) {
             const { dx, dy, barX } = this.place()
@@ -298,9 +379,25 @@ export class MarkPainter {
             return
         }
 
-        const mark = this.markAt(event.target) ?? this.markAtY(event.clientY)
-
         this.pointer = { x: event.clientX, y: event.clientY }
+
+        // A hidden character or a look-alike letter under the pointer: its own card, and the marked passage stays quiet.
+        const hit = this.flagAt(event.clientX, event.clientY)
+
+        if (hit?.flag !== this.hoverFlag) {
+            this.hoverFlag = hit?.flag ?? null
+            this.closeCard()
+
+            if (hit) {
+                this.hoverTimer = setTimeout(() => this.openFlagCard(hit), 250)
+            }
+        }
+
+        if (hit) {
+            return
+        }
+
+        const mark = this.markAt(event.target) ?? this.markAtY(event.clientY)
 
         // Off a marked block (a gap, a margin, a short unmarked line) the window under the pointer stays as it was: the
         // underline changes only when the pointer reaches a block of another window, and goes when it leaves the editor.
@@ -342,6 +439,7 @@ export class MarkPainter {
     endHover() {
         this.closeCard()
         this.hoverEl = null
+        this.hoverFlag = null
 
         if (this.hoverWindow !== -1) {
             this.hoverWindow = -1
@@ -363,23 +461,8 @@ export class MarkPainter {
         return box.width === 0 && box.height === 0 ? null : { top: box.top + off.y, bottom: box.bottom + off.y }
     }
 
-    openCard() {
-        this.hoverTimer = null
-
-        const mark = this.hoverEl ? this.markOf.get(this.hoverEl) : null
-        const win = mark ? this.windows[mark.window] : null
-
-        if (!mark || !win || !mark.el.isConnected) {
-            return
-        }
-
-        const lines = this.ownLineBoxes(mark.el)
-        const found = lines.find((l) => this.pointer.y >= l.top - 4 && this.pointer.y <= l.bottom + 4) ?? lines[0]
-
-        if (!found) {
-            return
-        }
-
+    /** Where a card goes for a line (page coordinates): above it unless there is no room, out of the caret's way. */
+    cardSpot(found) {
         const off = this.offset()
         const line = { top: found.top + off.y, bottom: found.bottom + off.y }
         const roomAbove = line.top - CARD_GAP - CARD_HEIGHT >= 8
@@ -400,11 +483,100 @@ export class MarkPainter {
 
         const left = Math.min(Math.max(this.pointer.x + off.x - 28, 8), window.innerWidth - CARD_WIDTH - 8)
 
+        return { left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above }
+    }
+
+    /** The drawn box of a flag under a point of the root's window; a caret is narrow, so it is a few pixels wider to hit. */
+    flagAt(x, y) {
+        if (this.flagBoxes.length === 0) {
+            return null
+        }
+
+        const { dx, dy } = this.place()
+
+        for (let i = this.flagBoxes.length - 1; i >= 0; i--) {
+            const b = this.flagBoxes[i]
+
+            if (x + dx >= b.left - 4 && x + dx <= b.right + 4 && y + dy >= b.top - 1 && y + dy <= b.bottom + 1) {
+                return b
+            }
+        }
+
+        return null
+    }
+
+    /** A flag's box in the root window's client coordinates now. */
+    clientBox(box) {
+        const { dx, dy } = this.place()
+
+        return { left: box.left - dx, top: box.top - dy, right: box.right - dx, bottom: box.bottom - dy }
+    }
+
+    openFlagCard(box) {
+        this.hoverTimer = null
+
+        if (!box.flag.node.isConnected || this.view === 'off') {
+            return
+        }
+
         this.cardOpen = true
-        this.onCard({ ...markCard(mark.kind, win, this.t), left, top: above ? line.top - CARD_GAP : line.bottom + CARD_GAP, above })
+        this.onCard({ ...flagCard(box.flag, this.t), ...this.cardSpot(this.clientBox(box)) })
+    }
+
+    /** Brings the next hidden character or look-alike letter into view and shows its card (the first one the first time). */
+    reveal() {
+        const live = this.flags.filter((flag) => flag.node.isConnected)
+
+        if (live.length === 0) {
+            return
+        }
+
+        this.revealed = (this.revealed + 1) % live.length
+
+        const flag = live[this.revealed]
+
+        flag.node.parentElement?.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+        clearTimeout(this.revealTimer)
+        // The scroll closes cards, so the card opens once the page has settled.
+        this.revealTimer = setTimeout(() => {
+            this.schedule()
+            this.win.requestAnimationFrame(() => {
+                const box = this.flagBoxes.find((b) => b.flag === flag)
+
+                if (box) {
+                    const c = this.clientBox(box)
+
+                    this.pointer = { x: (c.left + c.right) / 2, y: (c.top + c.bottom) / 2 }
+                    this.hoverFlag = flag
+                    this.openFlagCard(box)
+                }
+            })
+        }, 160)
+    }
+
+    openCard() {
+        this.hoverTimer = null
+
+        const mark = this.hoverEl ? this.markOf.get(this.hoverEl) : null
+        const win = mark ? this.windows[mark.window] : null
+
+        if (!mark || !win || !mark.el.isConnected) {
+            return
+        }
+
+        const lines = this.ownLineBoxes(mark.el)
+        const found = lines.find((l) => this.pointer.y >= l.top - 4 && this.pointer.y <= l.bottom + 4) ?? lines[0]
+
+        if (!found) {
+            return
+        }
+
+        this.cardOpen = true
+        this.onCard({ ...markCard(mark.kind, win, this.t), ...this.cardSpot(found) })
     }
 
     destroy() {
+        clearTimeout(this.revealTimer)
         this.closeCard()
         this.area.removeEventListener('pointermove', this.onMove)
         this.area.removeEventListener('pointerleave', this.endHover)

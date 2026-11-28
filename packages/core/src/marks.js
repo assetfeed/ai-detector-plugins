@@ -5,8 +5,10 @@
  * The answer's windows name the lines they cover by number, so line i is block i of collectBlocks().
  */
 
+import { FLAG_STRINGS } from './flag-strings.js'
+
 // The elements that hold a line of text: div too, for editors set to forced_root_block: 'div'.
-const BLOCKS = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,div,pre,dt,dd,figcaption,caption,address'
+export const BLOCKS = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,div,pre,dt,dd,figcaption,caption,address'
 
 // A nested list inside a list item: the item's marks cover its own lines before it.
 const INNER = /^(UL|OL|TABLE|BLOCKQUOTE|P|DIV|H[1-6])$/
@@ -132,6 +134,18 @@ export function markCard(kind, win, t) {
         words: n === 1 ? t('1 word') : t('{0} words', n.toLocaleString('en-US')),
         share: fill === null ? null : t(kind === 'human' ? 'Human {0}%' : 'AI {0}%', fill),
         fill,
+    }
+}
+
+/** What the hover card shows for a hidden character or a look-alike letter: its kind, its code point and its name. */
+export function flagCard(flag, t) {
+    return {
+        kind: flag.kind,
+        label: t(flag.kind === 'hidden' ? FLAG_STRINGS.hiddenTitle : FLAG_STRINGS.homoglyphTitle),
+        words: flag.codepoint,
+        name: flag.name,
+        share: null,
+        fill: null,
     }
 }
 

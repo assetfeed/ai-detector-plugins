@@ -6,6 +6,7 @@
 
 import { DetectorError } from '@assetfeed/ai-detector-core/api.js'
 import { VIEWS } from '@assetfeed/ai-detector-core/bar.js'
+import { countFlags } from '@assetfeed/ai-detector-core/flags.js'
 import { LABEL, kindOf, marksFor, percent } from '@assetfeed/ai-detector-core/marks.js'
 
 const join = (blocks) => blocks.map((block) => block.text).join('\n')
@@ -24,6 +25,7 @@ export function createController({ t, send, collect, painter, notify }) {
     let shown = 'highlight' // the view the marks toggle brings back
     let state = null // { text, result, marks, checkedAt }
     let stale = false // the text changed after the last answer
+    let flags = [] // hidden characters and look-alike letters of the text now
     const listeners = new Set()
 
     const snapshot = () => ({
@@ -33,11 +35,12 @@ export function createController({ t, send, collect, painter, notify }) {
         view,
         checkedAt: state?.checkedAt,
         marks: state?.marks?.length ?? 0,
+        flags: countFlags(flags),
     })
 
     function emit() {
         // The layer is made with the first marks, not before.
-        painter(Boolean(state?.marks?.length))?.update({ marks: state?.marks, windows: state?.result?.windows, view })
+        painter(Boolean(state?.marks?.length) || flags.length > 0)?.update({ marks: state?.marks, windows: state?.result?.windows, view, flags })
         listeners.forEach((listener) => listener(snapshot()))
     }
 
@@ -119,7 +122,24 @@ export function createController({ t, send, collect, painter, notify }) {
         emit()
     }
 
+    /** The scan found other hidden characters or look-alike letters (no request is made). */
+    function setFlags(found) {
+        flags = found
+        emit()
+    }
+
+    /** Shows the next one in the text; brings the marks back first if they are hidden. */
+    function revealFlag() {
+        if (view === 'off') {
+            setView(shown)
+        }
+
+        painter(false)?.reveal()
+    }
+
     return {
+        setFlags,
+        revealFlag,
         check,
         sync,
         setView,

@@ -21,6 +21,13 @@ const CSS = `
 .tox .aid-bar.is-dark .aid-badge--high .aid-badge__label { color: oklch(75% 0.183 55.934); }
 .tox .aid-badge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 .tox .aid-badge.is-busy .aid-badge__dot { animation: aid-pulse 1s ease-in-out infinite; }
+.tox .aid-flags { --fg: oklch(57.7% 0.245 27.325); display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: #fff; color: inherit; font: inherit; font-weight: 500; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); cursor: pointer; white-space: nowrap; }
+.tox .aid-flags:hover { box-shadow: 0 0 0 1px rgb(0 0 0 / .16); }
+.tox .aid-flags:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tox .aid-flags i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
+.tox .aid-bar.is-dark .aid-flags { --fg: oklch(70.4% 0.191 22.216); background: rgb(255 255 255 / .06); box-shadow: none; }
+.tox .aid-bar.is-dark .aid-flags:hover { background: rgb(255 255 255 / .12); }
 @keyframes aid-pulse { 50% { opacity: .25; } }
 .tox .aid-badge__meter { flex: none; width: 40px; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--fg) 20%, transparent); }
 .tox .aid-badge__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); }
@@ -53,6 +60,8 @@ const VIEW_ICONS = {
     off: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
 }
 
+import { FLAG_STRINGS } from './flag-strings.js'
+
 export const VIEWS = ['highlight', 'bars', 'off']
 const VIEW_LABEL = { highlight: 'Highlight passages', bars: 'Side bars only', off: 'Hide marks' }
 const LEVEL = { ai: 'high', unsure: 'mid', human: 'low' }
@@ -66,10 +75,10 @@ const el = (doc, tag, cls, attrs = {}) => Object.assign(doc.createElement(tag), 
  * @param {(text: string, ...args: any[]) => string} o.t  the editor's translate
  * @param {() => void} o.onRun  check the text
  * @param {(view: string) => void} o.onView  a marks view was picked
+ * @param {() => void} [o.onFlags]  the count of hidden characters was pressed: show the next one
  * @returns {{el: HTMLElement, render: (s: object) => void, remove: () => void}}  the caller places el
  */
-export function createBar({ doc, scope = '', t, onRun, onView }) {
-
+export function createBar({ doc, scope = '', t, onRun, onView, onFlags }) {
     const styleId = `aid-bar-style${scope ? `-${scope.replace(/\W/g, '')}` : ''}`
 
     if (!doc.getElementById(styleId)) {
@@ -82,6 +91,7 @@ export function createBar({ doc, scope = '', t, onRun, onView }) {
     const label = el(doc, 'span', 'aid-badge__label')
     const meter = el(doc, 'span', 'aid-badge__meter')
     const fill = el(doc, 'i')
+    const flagsButton = el(doc, 'button', 'aid-flags', { type: 'button', hidden: true })
     const views = el(doc, 'div', 'aid-views', { role: 'radiogroup' })
     const when = el(doc, 'span', 'aid-when')
     const run = el(doc, 'button', 'aid-run', { type: 'button' })
@@ -116,7 +126,27 @@ export function createBar({ doc, scope = '', t, onRun, onView }) {
         }
     })
     run.addEventListener('click', () => onRun())
-    bar.append(badge, views, el(doc, 'span', 'aid-spacer'), when, run)
+    flagsButton.addEventListener('click', () => onFlags?.())
+    bar.append(badge, flagsButton, views, el(doc, 'span', 'aid-spacer'), when, run)
+
+    // Shown only when there is something to show: "2 hidden characters", and "1 look-alike letter" beside it.
+    function renderFlags(flags) {
+        const hidden = flags?.hidden ?? 0
+        const homoglyph = flags?.homoglyph ?? 0
+        const parts = []
+
+        if (hidden > 0) {
+            parts.push(hidden === 1 ? t(FLAG_STRINGS.hiddenOne) : t(FLAG_STRINGS.hiddenMany, hidden))
+        }
+
+        if (homoglyph > 0) {
+            parts.push(homoglyph === 1 ? t(FLAG_STRINGS.homoglyphOne) : t(FLAG_STRINGS.homoglyphMany, homoglyph))
+        }
+
+        flagsButton.hidden = parts.length === 0
+        flagsButton.replaceChildren(el(doc, 'i'), doc.createTextNode(parts.join(', ')))
+        flagsButton.title = t(FLAG_STRINGS.show)
+    }
 
     /**
      * @param {object} s
@@ -126,6 +156,7 @@ export function createBar({ doc, scope = '', t, onRun, onView }) {
      * @param {string} [s.view]  the marks view
      * @param {Date} [s.checkedAt]
      * @param {boolean} s.dark
+     * @param {{hidden: number, homoglyph: number}} [s.flags]  how many hidden characters and look-alike letters the text has
      * @param {string} [s.background]  the colour behind the bar (the editor's frame may be see-through)
      */
     function render(s) {
@@ -149,6 +180,7 @@ export function createBar({ doc, scope = '', t, onRun, onView }) {
         })
         when.hidden = !(s.checkedAt && s.status === 'ok')
         when.textContent = s.checkedAt ? t('Checked {0}', s.checkedAt.toLocaleString()) : ''
+        renderFlags(s.flags)
         run.disabled = s.status === 'busy'
         run.textContent = s.status === 'idle' ? t('Check for AI writing') : t('Recheck')
     }

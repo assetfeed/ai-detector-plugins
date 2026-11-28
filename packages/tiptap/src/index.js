@@ -15,6 +15,7 @@ import { DEFAULT_ENDPOINT, DetectorError, ERRORS, errorLinks, isDark, requestChe
 import { VIEWS, createBar } from '@assetfeed/ai-detector-core/bar.js'
 import { createCard } from '@assetfeed/ai-detector-core/card.js'
 import { MarkPainter, layerCss } from '@assetfeed/ai-detector-core/layer.js'
+import { countFlags, createFlagScanner } from '@assetfeed/ai-detector-core/flags.js'
 import { collectBlocks, kindOf, marksFor, percent } from '@assetfeed/ai-detector-core/marks.js'
 import { format, joinBlocks, opaque } from './text.js'
 
@@ -118,6 +119,7 @@ export const AiDetector = Extension.create({
         let stale = false // the text changed after the last answer
         let answered = '' // the text of the current answer
         let marks = null
+        let flags = []
         let painter = null
         let card = null
         let bar = null
@@ -250,6 +252,7 @@ export const AiDetector = Extension.create({
                 },
             })
             restore = () => {
+                painter = card = null
                 layer.remove()
                 style.remove()
                 parent.style.cssText = previous.parent
@@ -267,6 +270,7 @@ export const AiDetector = Extension.create({
                 view: storage.view,
                 checkedAt: storage.checkedAt,
                 dark: el ? isDark(el) : false,
+                flags: countFlags(flags),
             })
         }
 
@@ -280,7 +284,11 @@ export const AiDetector = Extension.create({
             setState()
             storage.kind = result ? kindOf(result) ?? 'unsure' : null
             storage.percent = result ? percent(result.ai_fraction) : 0
-            painter?.update({ marks: marks ?? [], windows: result?.windows, view: storage.view })
+            if (flags.length > 0) {
+                mount()
+            }
+
+            painter?.update({ marks: marks ?? [], windows: result?.windows, view: storage.view, flags })
             renderBar()
             changed()
         }
@@ -364,6 +372,10 @@ export const AiDetector = Extension.create({
         // An answer is for the text it was given: the first edit after it drops the marks, and the bar asks for a recheck.
         // The same text in new elements (setContent with the same HTML) keeps the answer on the elements that are there now.
         const onTransaction = ({ transaction }) => {
+            if (transaction.docChanged) {
+                scanner.schedule()
+            }
+
             if (!storage.result || !transaction.docChanged) {
                 return
             }
@@ -382,6 +394,17 @@ export const AiDetector = Extension.create({
             paint()
         }
 
+        const scanner = createFlagScanner({ root: dom, onChange: (found) => { flags = found; paint() } })
+
+        function revealFlag() {
+            if (storage.view === 'off') {
+                setView(shown)
+            }
+
+            painter?.reveal()
+        }
+
+        scanner.schedule()
         storage.check = check
         storage.clear = clear
         storage.setView = (view) => VIEWS.includes(view) && setView(view)
@@ -389,6 +412,7 @@ export const AiDetector = Extension.create({
         cleanups.set(editor, () => {
             destroyed = true
             clearTimeout(noticeTimer)
+            scanner.destroy()
             editor.off('transaction', onTransaction)
             painter?.destroy()
             card?.remove()
@@ -408,7 +432,7 @@ export const AiDetector = Extension.create({
                 doc.head.appendChild(style)
             }
 
-            bar = createBar({ doc, t, onRun: check, onView: setView })
+            bar = createBar({ doc, t, onRun: check, onView: setView, onFlags: revealFlag })
             host().after(bar.el)
             renderBar()
         }
