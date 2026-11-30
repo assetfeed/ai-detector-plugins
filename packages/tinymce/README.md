@@ -47,7 +47,7 @@ tinymce.init({
 
 ## Connect the detector
 
-Checks spend credits on an AssetFeed account. Free accounts include 500 credits per month, and one check uses 5 credits ([plans](https://assetfeed.com/pricing?utm_source=tinymce-ai-detector&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=tinymce-ai-detector&utm_medium=readme).
+Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=tinymce-ai-detector&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=tinymce-ai-detector&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=tinymce-ai-detector&utm_medium=readme).
 
 The API accepts calls from any website, so passing the key with `aidetector_api_key` works as is. Anyone who opens the editor page can read that key and spend its credits, so do this only in an admin area your own team uses. On a page other people can open, set `aidetector_endpoint` to a route on your server that forwards the request body to the AssetFeed API and adds the key:
 

@@ -2,7 +2,7 @@
 
 A WordPress plugin that checks a post for AI-written passages and marks them beside the text. It works in the block editor (a sidebar and an entry in the options menu) and in the Classic Editor (a box under the Publish box, marks in the Visual tab). The post is never changed: the marks are drawn in a layer beside the editor's content, so saved HTML, revisions and the undo history stay as they were.
 
-You need an AssetFeed API key, saved in Settings → AI detector. Free accounts include 500 credits per month, and one check uses 5 credits. English text only for now.
+You need an AssetFeed API key, saved in Settings → AI detector. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([current rates](https://assetfeed.com/models?utm_source=wordpress&utm_medium=readme)). English text only for now.
 
 `readme.txt` is the wordpress.org readme (description, the external-service disclosure, FAQ). This file is for developers.
 

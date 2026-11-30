@@ -24,7 +24,7 @@ English text only for now. A check needs at least a few sentences of text, and u
 
 = What you need =
 
-An AssetFeed API key. Get one on the AssetFeed API keys page and save it in Settings → AI detector. A free AssetFeed account includes 500 credits a month, and one check costs 5 credits.
+An AssetFeed API key. Get one on the AssetFeed API keys page and save it in Settings → AI detector. A free AssetFeed account includes 100 credits a month, and a check costs 1 credit per 100 words. Current plans and rates are on the AssetFeed Pricing and Models pages.
 
 = Source and license =
 
@@ -63,7 +63,7 @@ Yes. The box is added to the post screen when the Classic Editor is used, and th
 
 = How much does a check cost? =
 
-One check costs 5 credits. A free AssetFeed account includes 500 credits a month.
+A check costs 1 credit per 100 words of English text. A free AssetFeed account includes 100 credits a month. Current plans and rates are on the AssetFeed Pricing and Models pages.
 
 = Where is the source code? =
 
