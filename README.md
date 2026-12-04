@@ -40,7 +40,7 @@ To check a text of your own without a key, use the [detector page](https://asset
 
 ## Privacy
 
-Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy)). The score is an estimate, not proof of how a text was written. English text only for now.
+Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy?utm_source=ai-detector-plugins&utm_medium=readme)). The score is an estimate, not proof of how a text was written. English text only for now.
 
 ## Development
 
