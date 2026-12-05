@@ -34,7 +34,7 @@ For Filament there is a view-page entry in a separate repository: [assetfeed/fil
 
 ## Connect the detector
 
-Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
+Checks spend credits on an AssetFeed account. Checks use AssetFeed credits; plans and limits are at https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 
 The API accepts calls from any website, so you can pass the key to the plugin with the `apiKey` option. Anyone who opens the editor page can read that key and spend its credits, so do this only in an admin area your own team uses. On a page other people can open, post the text to a route on your server and add the key there: the package READMEs show that route in Node, and the TinyMCE one also in PHP. The Nova and Filament plugins run the check on the server itself, with the key from `ASSETFEED_API_KEY`.
 

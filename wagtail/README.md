@@ -33,7 +33,7 @@ If `ASSETFEED_API_KEY` is not a Django setting, the plugin reads the environment
 
 ## Connect the detector
 
-Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
+Checks spend credits on an AssetFeed account. Checks use AssetFeed credits; plans and limits are at https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 
 The key stays on your server. The check runs in a Django view, and the browser never sees the key. A check runs only when someone presses the button (a POST request), never when the page is opened.
 

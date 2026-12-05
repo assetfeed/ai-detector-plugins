@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wagtail-ai-detector"
 version = "0.1.0"
-description = "Check Wagtail page text for AI writing from the admin, with the AssetFeed AI content detector."
+description = "Check Wagtail page text for passages that read as AI-written from the admin, with the AssetFeed AI content detector (English only)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
