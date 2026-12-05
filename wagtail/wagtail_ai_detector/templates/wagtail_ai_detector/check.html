@@ -1,0 +1,35 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Check for AI writing: {{ page.title }}{% endblock %}
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Check for AI writing" subtitle=page.title icon="search" %}
+    <div class="nice-padding">
+        <p>Sends the text of the latest draft of this page to the AssetFeed AI content detector. English text only, 50 to 30,000 words. The result is a probabilistic estimate, not proof of how a text was written. The page is not changed.</p>
+        <form method="post" action="">
+            {% csrf_token %}
+            <button type="submit" class="button">{% if report or error %}Check again{% else %}Run check{% endif %}</button>
+            <a href="{% url 'wagtailadmin_pages:edit' page.id %}" class="button button-secondary">Back to the page</a>
+        </form>
+
+        {% if error %}
+            <p class="help-block help-critical" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if report %}
+            <h2>{{ report.share }}% of the text reads as AI-written</h2>
+            <p>Verdict: <strong>{{ report.verdict }}</strong>. {{ report.words }} words checked{% if report.unsure %}, {{ report.unsure }}% unsure{% endif %}.</p>
+            {% if report.passages %}
+                <h3>Passages to review</h3>
+                <ul>
+                    {% for p in report.passages %}
+                        <li>
+                            <strong>{{ p.label }}</strong> ({{ p.score }}%, {{ p.words }} words)
+                            <blockquote>{{ p.excerpt }}</blockquote>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No passage was flagged.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

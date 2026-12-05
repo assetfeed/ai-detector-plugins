@@ -26,6 +26,8 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
 
+For Wagtail there is a Python package in [`wagtail`](wagtail/README.md): a page menu entry in the admin that checks the latest draft and lists the flagged passages. Install it from this repository with pip; it is not on PyPI. The API key stays on the Django server.
+
 For Laravel Nova there is a detail-page field in a separate repository: [assetfeed/nova-ai-detector](https://github.com/assetfeed/nova-ai-detector).
 
 For Filament there is a view-page entry in a separate repository: [assetfeed/filament-ai-detector](https://github.com/assetfeed/filament-ai-detector).
