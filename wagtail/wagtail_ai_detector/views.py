@@ -13,7 +13,7 @@ def build_report(lines, data):
     """Turn the detector answer into what the template shows. Windows name the lines they cover."""
     passages = []
     for window in data.get("windows") or []:
-        verdict = window.get("verdict")
+        verdict = str(window.get("verdict") or "").upper()  # the API documents "AI, human or unsure"; accept any case
         if verdict not in ("AI", "UNSURE"):
             continue
         covered = [lines[i] for i in window.get("paragraphs") or [] if isinstance(i, int) and 0 <= i < len(lines)]
@@ -32,7 +32,7 @@ def build_report(lines, data):
     return {
         "share": round(float(data.get("ai_fraction") or 0) * 100),
         "unsure": round(float(data.get("unsure_fraction") or 0) * 100),
-        "verdict": LABELS.get(data.get("verdict"), data.get("verdict")),
+        "verdict": LABELS.get(str(data.get("verdict") or "").upper(), data.get("verdict")),
         "words": data.get("words"),
         "passages": passages,
     }
