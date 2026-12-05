@@ -1,0 +1,20 @@
+{
+  "name": "@assetfeed/decap-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector for Decap CMS. Marks likely AI-written passages beside the text in the preview pane and leaves the entry untouched. Loaded from a script tag, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/decap"
+  },
+  "scripts": {
+    "build": "esbuild src/global.js --bundle --format=iife --outfile=dist/ai-detector.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  }
+}
