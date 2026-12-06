@@ -10,7 +10,7 @@ Under the editor, a bar shows the share of AI text, with a Recheck button and a 
 
 The marks live in a separate layer next to the editable element, not in the document. The Lexical state, `editor.getEditorState().toJSON()`, the exported HTML and the history never see them, so the saved content is exactly what was typed.
 
-Run against Lexical 0.54.0 in jsdom with the real editor; it has not been opened in a browser. English text only for now. Not on npm: copy the built file from this repository (see Install).
+Tested against Lexical 0.54.0 in jsdom with the real editor. It has not been opened in a browser. English text only for now. Not on npm: copy the built file from this repository (see Install).
 
 ## Install
 
@@ -18,7 +18,7 @@ Run against Lexical 0.54.0 in jsdom with the real editor; it has not been opened
 curl -o ai-detector.js https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/lexical/dist/index.js
 ```
 
-Save the built file, `packages/lexical/dist/index.js` in this repository, in your project (above, from [jsDelivr](https://www.jsdelivr.com)) and import it from there. Its imports of the editor stay bare, so your bundler resolves them to the editor you already have. The examples below call the file `./ai-detector.js`.
+The command above downloads the built file, `packages/lexical/dist/index.js` in this repository, from [jsDelivr](https://www.jsdelivr.com). Keep it in your project and import it from there. It imports the editor by its package name, so your bundler uses the copy you already have. The examples below call the file `./ai-detector.js`.
 
 ```js
 import { createEditor } from 'lexical'
