@@ -23,6 +23,9 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | Editor.js | [`@assetfeed/editorjs-ai-detector`](packages/editorjs/README.md) ([npm](https://www.npmjs.com/package/@assetfeed/editorjs-ai-detector)) | Editor.js 2.31.7 |
 | CKEditor 5 | [`@assetfeed/ckeditor5-ai-detector`](packages/ckeditor5/README.md) | CKEditor 5 42.0.2, 44.3.0, 46.1.1, 47.7.6, 48.5.3 and 49.1.0 |
 | Sanity Studio | [`@assetfeed/sanity-ai-detector`](packages/sanity/README.md) | @portabletext/editor 3.3.14, 6.6.5 and 8.2.17, not run inside a Studio (see the README) |
+| Lexical | [`@assetfeed/lexical-ai-detector`](packages/lexical/README.md) (not on npm) | Lexical 0.54.0, run in jsdom with the real editor, not in a browser |
+| BlockNote | [`@assetfeed/blocknote-ai-detector`](packages/blocknote/README.md) (not on npm) | BlockNote 0.57.0, run in jsdom with the real editor, not in a browser |
+| Milkdown | [`@assetfeed/milkdown-ai-detector`](packages/milkdown/README.md) (not on npm) | Milkdown 7.23.1, run in jsdom with the real editor, not in a browser |
 | BookStack | [theme](packages/bookstack/README.md) (copy into `themes`) | Written against BookStack 26.09 source, not run in an instance (see the README) |
 | Decap CMS | [preview template](packages/decap/README.md) (script tag) | Tested with stand-ins for Decap's globals, not run in an admin page (see the README) |
 

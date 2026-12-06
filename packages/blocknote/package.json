@@ -1,0 +1,48 @@
+{
+  "name": "@assetfeed/blocknote-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector for BlockNote. Marks likely AI-written passages beside the text and leaves the document untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "blocknote",
+    "blocknote-plugin",
+    "prosemirror",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection",
+    "wysiwyg",
+    "rich-text-editor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/blocknote"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/blocknote#readme",
+  "peerDependencies": {
+    "@blocknote/core": ">=0.30.0"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --external:@blocknote/core --outfile=dist/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}
