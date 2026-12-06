@@ -1,6 +1,6 @@
 # AI detector for Decap CMS
 
-A preview template for Decap CMS that checks the text of an entry for AI writing. Open an entry, press **Check for AI writing** under the preview, and the preview's text goes to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme). The answer comes back as marks beside the passages:
+A preview template for Decap CMS that checks the text of an entry for AI writing. Open an entry, press **Check for AI writing** under the preview, and the preview's text goes to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=ai-detector-plugins&utm_medium=readme). The answer comes back as marks beside the passages:
 
 - an orange bar for likely AI, amber for unsure, green for likely human;
 - a tint behind the passages the detector is most sure about;
@@ -16,7 +16,7 @@ The template is tested with stand-ins for Decap's `h` and `createClass` (`npm te
 
 ## Install
 
-There is nothing to install from npm. Load the built script next to Decap in your `admin/index.html`, for example from a copy in your site or from a tagged version of this repository on jsDelivr:
+There is nothing to install from npm. Load the built script next to Decap in your `admin/index.html`, for example from a copy in your site or from this repository on jsDelivr:
 
 ```html
 <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
@@ -40,7 +40,7 @@ Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `
 
 ## Connect the detector
 
-Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme).
+Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 
 The `/admin/` page of a Decap site is a static file that anyone can open, so a key written into it can be read by anyone. Set `endpoint` to a route on your server that forwards the request body to the AssetFeed API and adds the key:
 
@@ -74,7 +74,7 @@ Put your own sign-in check in front of that route (for example, require the same
 
 ## Privacy
 
-Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme)). The score is an estimate, not proof of how a text was written.
+Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy?utm_source=ai-detector-plugins&utm_medium=readme)). The score is an estimate, not proof of how a text was written.
 
 ## Development
 

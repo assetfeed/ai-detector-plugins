@@ -1,6 +1,6 @@
 # AI detector for BookStack
 
-A BookStack theme that checks the text of a page for AI writing. Users who can edit a page see a bar under its content. Press **Check for AI writing**, and the page's text goes to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme). The answer comes back as marks beside the passages:
+A BookStack theme that checks the text of a page for AI writing. Users who can edit a page see a bar under its content. Press **Check for AI writing**, and the page's text goes to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=ai-detector-plugins&utm_medium=readme). The answer comes back as marks beside the passages:
 
 - an orange bar for likely AI, amber for unsure, green for likely human;
 - a tint behind the passages the detector is most sure about;
@@ -34,7 +34,7 @@ It is not published anywhere; the folder holds the built script (`public/ai-dete
 
 ## Connect the detector
 
-Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme).
+Checks spend credits on an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words ([plans](https://assetfeed.com/pricing?utm_source=ai-detector-plugins&utm_medium=readme), [rates](https://assetfeed.com/models?utm_source=ai-detector-plugins&utm_medium=readme)). Create an API key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 
 The key stays on your server. The browser posts the page's text to a route in the theme (`POST /assetfeed-ai-detector/{page id}`), which runs inside BookStack's sign-in and CSRF checks, requires the permission to edit that page, and adds the key. A check runs only when someone presses the button.
 
@@ -44,7 +44,7 @@ The browser sends one line per block of the page as it is shown: paragraphs, hea
 
 ## Privacy
 
-Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy?utm_source=assetfeed-ai-detector-plugins&utm_medium=readme)). The score is an estimate, not proof of how a text was written.
+Text is sent only when someone runs a check. Checks made with an API key are not saved to a check history (see the [privacy policy](https://assetfeed.com/privacy-policy?utm_source=ai-detector-plugins&utm_medium=readme)). The score is an estimate, not proof of how a text was written.
 
 ## Development
 
