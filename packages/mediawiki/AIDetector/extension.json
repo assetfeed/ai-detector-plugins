@@ -16,6 +16,12 @@
 			"aidetector-use": true
 		}
 	},
+	"RateLimits": {
+		"aidetector": {
+			"user": [ 10, 60 ],
+			"newbie": [ 3, 60 ]
+		}
+	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\AIDetector\\": "includes/"
 	},
