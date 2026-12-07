@@ -32,6 +32,14 @@
 					autocomplete="off"
 					filter="string"
 				/>
+				<field
+					name="endpoint"
+					type="text"
+					label="PLG_SYSTEM_ASSETFEEDAIDETECTOR_ENDPOINT_LABEL"
+					description="PLG_SYSTEM_ASSETFEEDAIDETECTOR_ENDPOINT_DESC"
+					autocomplete="off"
+					filter="string"
+				/>
 			</fieldset>
 		</fields>
 	</config>

@@ -10,11 +10,18 @@ The bar shows the share of AI text, with a Recheck button and a switch between h
 
 ## Tested
 
-The PHP request code, the endpoint's checks, the editor options and the manifest run under plain `php` with a stubbed HTTP call (`npm test`, 41 checks). The plugin was written against the Joomla 5.4 source (`plg_editors_tinymce`, `com_ajax`, `Session::checkToken`, the plugin manifest format) and **has not been run in a Joomla instance**: Joomla needs a database, and none was started for this. Joomla 4.4 uses the same APIs but was not checked. No call with a real API key was made. The browser side was not run in Joomla's editor either; the TinyMCE plugin itself is tested in the `tinymce` package. English text only for now.
+- Run live on Joomla 5.4.12 with PostgreSQL 18 (PHP 8.4 built-in server, Chrome headless, TinyMCE editor of the administrator article form).
+- Installed from the zip through **System -> Install -> Extensions** (upload), enabled, key set in the plugin settings.
+- Button and bar show; marks, bar and hover card drawn from a local stub that returned the recorded answer (the stub saw the text and the `X-Api-Token` header); the article row, versions and the editor's undo history were unchanged after a check.
+- The route refused: anonymous, a Registered user, a missing or wrong token, GET. The API key was not in the page or any browser response.
+- Redirects from the endpoint are not followed; a plain-http endpoint other than localhost is refused.
+- One check against the real API returned marks.
+- A user in the Author group (edit own articles) can run checks: the route has no article context, so the right is "may edit articles", not "may edit this article".
+- Not run: Joomla 4.4 and 6, MySQL, the front-end article form, other editors. `npm test` runs the PHP checks without Joomla.
 
 ## Install
 
-Download or build `plg_system_assetfeedaidetector.zip` (see Development), then in the administrator: **System → Install → Extensions** and upload the zip. Open **System → Manage → Plugins**, find "System - AI detector by AssetFeed", paste your API key, set **Status** to Enabled and save.
+Download or build `plg_system_assetfeedaidetector.zip` (see Development), then in the administrator: **System → Install → Extensions** and upload the zip. Open **System → Manage → Plugins**, find "System - AI detector by AssetFeed", paste your API key (the optional Endpoint field is for tests: https, or http on localhost), set **Status** to Enabled and save.
 
 The button appears in the TinyMCE toolbar of the article form, in the administrator and in the site's front-end article editing, for users who can edit articles. Other editors and other forms are left alone.
 
