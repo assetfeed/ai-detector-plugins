@@ -1,0 +1,18 @@
+{
+  "name": "@assetfeed/joomla-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector plugin for Joomla: a TinyMCE button and bar in the article form, with the API key kept on the server. Installed from a zip, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/joomla"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "zip": "node scripts/build.mjs --zip",
+    "test": "php test/plugin.test.php"
+  }
+}
