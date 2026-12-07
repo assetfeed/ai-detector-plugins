@@ -18,10 +18,9 @@
 	},
 	"RateLimits": {
 		"aidetector": {
-			"ip": [ 5, 60 ],
-			"subnet": [ 10, 60 ],
-			"user": [ 10, 60 ],
-			"newbie": [ 3, 60 ]
+			"ip-all": [ 5, 60 ],
+			"subnet-all": [ 10, 60 ],
+			"user": [ 10, 60 ]
 		}
 	},
 	"AutoloadNamespaces": {
