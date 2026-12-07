@@ -1,0 +1,51 @@
+{
+  "name": "@assetfeed/quill-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector module for Quill. Marks likely AI-written passages beside the text and leaves the document untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./ai-detector.min.js": "./dist/ai-detector.min.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "quill",
+    "quill-module",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection",
+    "wysiwyg",
+    "rich-text-editor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/quill"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/quill#readme",
+  "peerDependencies": {
+    "quill": ">=1.3.7"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --outfile=dist/index.js && esbuild src/global.js --bundle --format=iife --outfile=dist/ai-detector.js && esbuild src/global.js --bundle --format=iife --minify --outfile=dist/ai-detector.min.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*",
+    "jsdom": "^25.0.0",
+    "quill": "^2.0.3",
+    "quill1": "npm:quill@^1.3.7"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}
