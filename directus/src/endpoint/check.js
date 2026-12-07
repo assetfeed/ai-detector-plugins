@@ -7,6 +7,7 @@ export const API_URL = 'https://api.assetfeed.com/api/v1/ai-detector/checks'
 export const USER_AGENT = 'AI-Detector-by-AssetFeed-Directus/0.1.0'
 export const MAX_CHARS = 200000
 const TIMEOUT_MS = 60000
+const LIMIT = 10 // checks per user per minute
 
 const failure = (status, message) => [status, { success: false, error: { message } }]
 
@@ -88,6 +89,8 @@ export function createHandler({ PermissionsService, env, fetchFn }) {
         }
     })()
 
+    const hits = new Map() // shortcut: in memory per process, upstream also limits; upgrade to a shared store for several instances
+
     return async (req, res) => {
         const send = ([status, body]) => res.status(status).json(body)
 
@@ -98,6 +101,11 @@ export function createHandler({ PermissionsService, env, fetchFn }) {
         // Defence in depth for cookie sessions: a browser sends Origin on cross-site POSTs.
         if (req.headers.origin && origin && req.headers.origin !== origin) {
             return send(failure(403, 'This request came from another site.'))
+        }
+
+        // Fail closed: without a usable PUBLIC_URL the Origin cannot be compared, so a cookie session is not accepted.
+        if (!origin && (req.accountability.session || req.cookies?.[env.SESSION_COOKIE_NAME || 'directus_session_token'])) {
+            return send(failure(403, 'Set PUBLIC_URL on the Directus server to check texts from a browser session.'))
         }
 
         const { collection, primaryKey, text } = req.body ?? {}
@@ -119,6 +127,8 @@ export function createHandler({ PermissionsService, env, fetchFn }) {
         }
 
         const trimmed = text.trim()
+        const now = Date.now()
+        const recent = (hits.get(req.accountability.user) ?? []).filter((t) => now - t < 60000)
 
         if (trimmed === '') {
             return send([200, { success: true, data: { status: 'too_short' } }])
@@ -127,6 +137,14 @@ export function createHandler({ PermissionsService, env, fetchFn }) {
         if (trimmed.length > MAX_CHARS) {
             return send(failure(413, 'The text is too long to check.'))
         }
+
+        if (recent.length >= LIMIT) {
+            hits.set(req.accountability.user, recent)
+
+            return send(failure(429, 'Too many checks at once. Try again in a minute.'))
+        }
+
+        hits.set(req.accountability.user, [...recent, now])
 
         return send(await callDetector({ text: trimmed, key: String(env.ASSETFEED_API_KEY ?? '').trim(), endpoint: env.ASSETFEED_API_URL || API_URL, fetchFn }))
     }

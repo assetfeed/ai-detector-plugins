@@ -83,3 +83,34 @@ test('a missing key or a plain-http endpoint is refused before any request', asy
     assert.equal((await callDetector({ text: 't', key: '' }))[0], 500)
     assert.equal((await callDetector({ text: 't', key: 'k', endpoint: 'http://example.com' }))[0], 500)
 })
+
+test('a cookie session is refused when PUBLIC_URL does not parse; a token request still works', async () => {
+    const env = { ASSETFEED_API_KEY: 'k', PUBLIC_URL: 'not a url' }
+    let called = 0
+    const fetchFn = async () => (called++, reply(200, OK)())
+
+    assert.equal((await run({ accountability: { user: 'u1', session: 's' } }, { env, fetchFn })).status, 403)
+    assert.equal((await run({ cookies: { directus_session_token: 'x' } }, { env, fetchFn })).status, 403)
+    assert.equal(called, 0)
+    assert.equal((await run({}, { env, fetchFn })).status, 200)
+})
+
+test('the 11th check of a user in a minute is a 429 and sends nothing', async () => {
+    let called = 0
+    const handler = createHandler({ PermissionsService: Perms, env: { ASSETFEED_API_KEY: 'k', PUBLIC_URL: 'http://cms.test' }, fetchFn: async () => (called++, reply(200, OK)()) })
+    const go = (user) => {
+        const out = {}
+        const res = { status: (s) => ((out.status = s), res), json: (b) => ((out.body = b), res) }
+
+        return handler({ headers: {}, accountability: { user }, body: { collection: 'a', primaryKey: 1, text: 'hello world' } }, res).then(() => out)
+    }
+
+    for (let i = 0; i < 10; i++) assert.equal((await go('u1')).status, 200)
+
+    const out = await go('u1')
+
+    assert.equal(out.status, 429)
+    assert.equal(out.body.error.message, 'Too many checks at once. Try again in a minute.')
+    assert.equal(called, 10)
+    assert.equal((await go('u2')).status, 200)
+})
