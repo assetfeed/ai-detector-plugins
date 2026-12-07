@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Check for AI writing</title>
+    <style>
+        body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 20px; color: #222; }
+        blockquote { margin: 6px 0 14px; padding-left: 12px; border-left: 3px solid #ccc; }
+        .error { color: #b00020; }
+    </style>
+</head>
+<body>
+    <h1>Check for AI writing</h1>
+    <p>Sends the text of this page's plugins ({{ page_content.language }}) to the AssetFeed AI content detector. English text only, 50 to 30,000 words. The result is a probabilistic estimate, not proof of how a text was written. The page is not changed.</p>
+    <form method="post" action="">
+        {% csrf_token %}
+        <button type="submit">{% if report or error %}Check again{% else %}Run check{% endif %}</button>
+    </form>
+
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if report %}
+        <h2>{{ report.share }}% of the text reads as AI-written</h2>
+        <p>Verdict: <strong>{{ report.verdict }}</strong>. {{ report.words }} words checked{% if report.unsure %}, {{ report.unsure }}% unsure{% endif %}.</p>
+        {% if report.passages %}
+            <h3>Passages to review</h3>
+            <ul>
+                {% for p in report.passages %}
+                    <li>
+                        <strong>{{ p.label }}</strong> ({{ p.score }}%, {{ p.words }} words)
+                        <blockquote>{{ p.excerpt }}</blockquote>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No passage was flagged.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
