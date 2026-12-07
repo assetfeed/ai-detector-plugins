@@ -7,6 +7,14 @@ final class Gate
 {
     public const CALL = 'plugin_aidetector';
 
+    /** Is the user in one of the comma-separated groups? Empty list: yes. Every entry is made a group (@name): auth_isMember reads a bare name as a user. */
+    public static function groupOk(string $groups, string $user, array $userGroups): bool
+    {
+        $list = implode(',', array_map(static fn ($g) => '@' . ltrim(trim($g), '@'), array_filter(explode(',', $groups), 'strlen')));
+
+        return $list === '' || \auth_isMember($list, $user, $userGroups);
+    }
+
     /** Counts one check for the user in a small JSON file of timestamps; true when there were already $limit in the last minute. */
     public static function throttled(string $file, int $now, int $limit = 10): bool
     {

@@ -53,8 +53,7 @@ class action_plugin_aidetector extends ActionPlugin
         global $USERINFO, $conf;
 
         $user = $INPUT->server->str('REMOTE_USER');
-        $groups = trim((string) $this->getConf('groups'));
-        $groupOk = $groups === '' || auth_isMember($groups, $user, (array) ($USERINFO['grps'] ?? []));
+        $groupOk = Gate::groupOk((string) $this->getConf('groups'), $user, (array) ($USERINFO['grps'] ?? []));
         $limited = static fn (): bool => Gate::throttled($conf['cachedir'] . '/aidetector-' . md5($user) . '.json', time());
 
         $client = new Client(

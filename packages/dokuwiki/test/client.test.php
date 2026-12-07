@@ -111,13 +111,29 @@ $check('throttle: free again after a minute', Gate::throttled($file, 1061), fals
 $stub422 = new Client('k', $stub(422, '{"message":"short"}'));
 $check('client: upstream 422 is too_short', $stub422->check('some words')[1]['data']['status'] ?? null, 'too_short');
 
+// auth_isMember stub with DokuWiki's meaning: an entry with @ is a group, a bare entry is a user name.
+function auth_isMember($memberlist, $user, array $groups)
+{
+    foreach (explode(',', $memberlist) as $m) {
+        $m = trim($m);
+        if ($m[0] === '@' ? in_array(substr($m, 1), $groups, true) : $m === $user) {
+            return true;
+        }
+    }
+
+    return false;
+}
+$check('groups: empty means everyone', Gate::groupOk('', 'bob', []), true);
+$check('groups: member passes, with or without @', [Gate::groupOk('editors, @staff', 'bob', ['editors']), Gate::groupOk('@editors', 'bob', ['editors'])], [true, true]);
+$check('groups: a user named like a listed group is refused', Gate::groupOk('editors', 'editors', ['user']), false);
+
 // The plugin files: the call name the script posts, the checks in action.php, the password setting, no key in the browser files.
 $php = file_get_contents($plugin . '/action.php');
 $js = file_get_contents($plugin . '/script.js');
 $check('call name is the same in the gate and in the script', [Gate::CALL, str_contains($js, 'plugin_aidetector')], ['plugin_aidetector', true]);
 $check('action: security token', str_contains($php, 'checkSecurityToken('), true);
 $check('action: edit permission', str_contains($php, 'auth_quickaclcheck($id) >= AUTH_EDIT'), true);
-$check('action: groups and throttle', str_contains($php, 'auth_isMember(') && str_contains($php, 'Gate::throttled('), true);
+$check('action: groups and throttle', str_contains($php, 'Gate::groupOk(') && str_contains($php, 'Gate::throttled('), true);
 $check('action: key from the plugin config', str_contains($php, "getConf('apikey')"), true);
 $check('action: only the unknown-call event of this plugin', str_contains($php, 'if ($event->data !== Gate::CALL)'), true);
 $check('metadata: apikey is a password setting', (bool) preg_match("/meta\['apikey'\]\s*=\s*\['password'\]/", file_get_contents($plugin . '/conf/metadata.php')), true);
