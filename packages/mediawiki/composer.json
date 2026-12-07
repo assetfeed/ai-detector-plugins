@@ -1,0 +1,11 @@
+{
+	"name": "assetfeed/mediawiki-ai-detector",
+	"description": "Test setup for the AIDetector extension (plain PHPUnit, no MediaWiki needed).",
+	"license": "MIT",
+	"require-dev": {
+		"phpunit/phpunit": "^11.0"
+	},
+	"autoload-dev": {
+		"psr-4": { "MediaWiki\\Extension\\AIDetector\\": "AIDetector/includes/" }
+	}
+}

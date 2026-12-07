@@ -39,6 +39,7 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | EasyMDE | [`@assetfeed/easymde-ai-detector`](packages/easymde/README.md) (script tag, not on npm) | EasyMDE 2.21.0, also in Chrome on the demo page |
 | Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
 | Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Grav 1.7.53 with Admin 1.10.65, run on a local site in Chrome, once against the live API |
+| MediaWiki | [extension](packages/mediawiki/README.md) (zip from the release, unpack into `extensions`) | MediaWiki 1.47.0 with SQLite, run on a local wiki in Chrome, once against the live API; VisualEditor not supported |
 | django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
