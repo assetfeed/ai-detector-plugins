@@ -39,6 +39,7 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | EasyMDE | [`@assetfeed/easymde-ai-detector`](packages/easymde/README.md) (script tag, not on npm) | EasyMDE 2.21.0, also in Chrome on the demo page |
 | Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
 | Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Grav 1.7.53 with Admin 1.10.65, run on a local site in Chrome, once against the live API |
+| Moodle | [TinyMCE plugin](packages/moodle/README.md) (zip from the release, upload in Install plugins) | Moodle 5.3.1 (PostgreSQL 18), run on a local site in Chrome as a teacher and a student, once against the live API |
 | django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
 | Strapi | [plugin](strapi/README.md) (tgz from the release) | Strapi 5.65.0 on SQLite, run on a local site in Chrome with a stub and once against the live API |
 
@@ -53,6 +54,8 @@ For Decap CMS there is a preview template in [`packages/decap`](packages/decap/R
 For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
 
 For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and unpack it into `user/plugins`. The API key stays on the Grav server.
+
+For Moodle there is a TinyMCE plugin in [`packages/moodle`](packages/moodle/README.md): a Check for AI writing button in the editor for users with the `tiny/aidetector:use` capability. Download `aidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/download/v0.3.0/aidetector.zip) and upload it in Install plugins. The API key stays on the Moodle server.
 
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
 
