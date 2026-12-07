@@ -12,7 +12,7 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 
 ![AI detector marks beside the text in TinyMCE](docs/screenshot.png)
 
-**[Try the demo](https://assetfeed.github.io/ai-detector-plugins/demo/)** with TinyMCE, HugeRTE, Tiptap, Editor.js, CKEditor 5 and Portable Text. It replays a recorded answer for the sample text, so it works without an API key.
+**[Try the demo](https://assetfeed.github.io/ai-detector-plugins/demo/)** with TinyMCE, HugeRTE, Tiptap, Editor.js, CKEditor 5, Portable Text, Quill, Trix, Froala, Jodit, Summernote, SunEditor, EasyMDE and ProseMirror. It replays a recorded answer for the sample text, so it works without an API key.
 
 ## Packages
 
@@ -28,6 +28,18 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | Milkdown | [`@assetfeed/milkdown-ai-detector`](packages/milkdown/README.md) (not on npm) | Milkdown 7.23.1, run in jsdom with the real editor, not in a browser |
 | BookStack | [theme](packages/bookstack/README.md) (copy into `themes`) | Written against BookStack 26.09 source, not run in an instance (see the README) |
 | Decap CMS | [preview template](packages/decap/README.md) (script tag) | Tested with stand-ins for Decap's globals, not run in an admin page (see the README) |
+| Quill | [`@assetfeed/quill-ai-detector`](packages/quill/README.md) (script tag, not on npm) | Quill 1.3.7 and 2.0.3, run in jsdom with the real editor; 2.0.3 also in Chrome on the demo page |
+| Plate, Slate | [`@assetfeed/plate-ai-detector`](packages/plate/README.md) (`npx shadcn add`, not on npm) | platejs 53.5.8, slate 0.147.7, run in jsdom with the real editor, not in a browser |
+| ProseMirror | [`@assetfeed/prosemirror-ai-detector`](packages/prosemirror/README.md) (script tag, not on npm) | prosemirror-view 1.44.0, also in Chrome on the demo page |
+| Trix | [`@assetfeed/trix-ai-detector`](packages/trix/README.md) (script tag, not on npm) | Trix 2.1.19, also in Chrome on the demo page; not run in a Rails app |
+| Froala | [`@assetfeed/froala-ai-detector`](packages/froala/README.md) (script tag, not on npm) | Froala Editor 4.7.1, also in Chrome on the demo page |
+| Jodit | [`@assetfeed/jodit-ai-detector`](packages/jodit/README.md) (script tag, not on npm) | Jodit 4.21.2, also in Chrome on the demo page |
+| Summernote | [`@assetfeed/summernote-ai-detector`](packages/summernote/README.md) (script tag, not on npm) | Summernote 0.9.1 (lite) with jQuery 3.8.0, also in Chrome on the demo page |
+| SunEditor | [`@assetfeed/suneditor-ai-detector`](packages/suneditor/README.md) (script tag, not on npm) | SunEditor 2.47.12, also in Chrome on the demo page |
+| EasyMDE | [`@assetfeed/easymde-ai-detector`](packages/easymde/README.md) (script tag, not on npm) | EasyMDE 2.21.0, also in Chrome on the demo page |
+| Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
+| Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Not run in a live Grav instance; written against the Grav 1.7.53 and Admin 1.10.65 source |
+| django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client, not in a browser |
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
 
@@ -36,6 +48,14 @@ For Wagtail there is a Python package in [`wagtail`](wagtail/README.md): a page 
 For BookStack there is a theme in [`packages/bookstack`](packages/bookstack/README.md): a bar under the content of a page for users who can edit it. Copy the folder into `themes`; it is not published. The API key stays on the BookStack server.
 
 For Decap CMS there is a preview template in [`packages/decap`](packages/decap/README.md): the bar and the marks show in the preview pane of an entry. Load the built script next to Decap; it is not on npm. Put the key on a route of your own server, since the Decap admin page is public.
+
+For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
+
+For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and unpack it into `user/plugins`. The API key stays on the Grav server. It was written against the Grav 1.7.53 and Admin 1.10.65 source and has not been run in a live Grav instance.
+
+For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
+
+The script-tag builds load from jsDelivr straight from this repository, pinned to a release tag, for example `https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js`.
 
 For Laravel Nova there is a detail-page field in a separate repository: [assetfeed/nova-ai-detector](https://github.com/assetfeed/nova-ai-detector).
 
