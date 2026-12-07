@@ -57,6 +57,8 @@ For django CMS there is a Python package in [`django-cms`](django-cms/README.md)
 
 The script-tag builds load from jsDelivr straight from this repository, pinned to a release tag, for example `https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js`.
 
+For Payload there is a plugin in [`payload`](payload/README.md): a box in the edit view that checks the document as typed and lists the flagged passages. Install it from the release tarball; it is not on npm. The API key stays on the Payload server.
+
 For Laravel Nova there is a detail-page field in a separate repository: [assetfeed/nova-ai-detector](https://github.com/assetfeed/nova-ai-detector).
 
 For Filament there is a view-page entry in a separate repository: [assetfeed/filament-ai-detector](https://github.com/assetfeed/filament-ai-detector).
