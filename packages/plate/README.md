@@ -17,7 +17,7 @@ Tested with platejs 53.5.8, slate 0.147.7, slate-react 0.147.7 and React 19.3.1.
 With shadcn, without adding an npm package of ours (it copies two files into your project and installs `platejs` and `slate-react` if they are missing):
 
 ```sh
-npx shadcn add https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/plate/registry/plate-ai-detector.json
+npx shadcn add https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/plate/registry/plate-ai-detector.json
 ```
 
 That gives you `lib/assetfeed-ai-detector.js` and `components/ai-detector-kit.ts`. Add the kit to your plugins:

@@ -15,7 +15,7 @@ Tested against Lexical 0.54.0 in jsdom with the real editor. It has not been ope
 ## Install
 
 ```sh
-curl -o ai-detector.js https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/lexical/dist/index.js
+curl -o ai-detector.js https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/lexical/dist/index.js
 ```
 
 The command above downloads the built file, `packages/lexical/dist/index.js` in this repository, from [jsDelivr](https://www.jsdelivr.com). Keep it in your project and import it from there. It imports the editor by its package name, so your bundler uses the copy you already have. The examples below call the file `./ai-detector.js`.

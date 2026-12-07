@@ -21,7 +21,7 @@ With a script tag, after Jodit:
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jodit@4/es2021/jodit.min.css">
 <script src="https://cdn.jsdelivr.net/npm/jodit@4/es2021/jodit.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/jodit/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/jodit/dist/ai-detector.min.js"></script>
 <script>
   Jodit.make('#editor', {
     buttons: ['bold', 'italic', '|', 'aiDetector'],

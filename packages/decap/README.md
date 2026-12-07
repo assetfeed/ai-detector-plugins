@@ -20,7 +20,7 @@ There is nothing to install from npm. Load the built script next to Decap in you
 
 ```html
 <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/decap/dist/ai-detector.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/decap/dist/ai-detector.js"></script>
 <script>
   AssetFeedAiDetector.register(CMS, {
     collections: ['posts'],            // the collections (or files of a file collection) to add it to
@@ -36,7 +36,7 @@ The script sets `window.AssetFeedAiDetector`. For a collection that already has 
 AssetFeedAiDetector.register(CMS, { collections: ['posts'], endpoint: '/api/ai-check', preview: PostPreview })
 ```
 
-Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `dist/ai-detector.js` into your site.
+The link points to the v0.2.0 release, so the file does not change under you. To host it yourself, copy `dist/ai-detector.js` into your site.
 
 ## Connect the detector
 

@@ -22,7 +22,7 @@ Summernote needs jQuery. With a script tag, after jQuery and Summernote:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.css">
 <script src="https://cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/summernote/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/summernote/dist/ai-detector.min.js"></script>
 <script>
   $('#editor').summernote({
     toolbar: [['style', ['bold', 'italic']], ['misc', ['aiDetector']]],

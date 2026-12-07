@@ -26,7 +26,7 @@ Load the built script after EasyMDE, for example from this repository on jsDeliv
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/easymde@2/dist/easymde.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/easymde/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/easymde/dist/ai-detector.min.js"></script>
 <script>
   const { attach, button } = window.AssetFeedAiDetector
   const easymde = new EasyMDE({
@@ -37,7 +37,7 @@ Load the built script after EasyMDE, for example from this repository on jsDeliv
 </script>
 ```
 
-Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `dist/ai-detector.min.js` into your site.
+The link points to the v0.2.0 release, so the file does not change under you. To host it yourself, copy `dist/ai-detector.min.js` into your site.
 
 With a bundler, copy `dist/ai-detector.esm.js` into your project:
 

@@ -20,7 +20,7 @@ With a script tag, after Quill:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/quill/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js"></script>
 <script>
   const quill = new Quill('#editor', {
     theme: 'snow',

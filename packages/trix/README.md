@@ -19,15 +19,15 @@ Tested with Trix 2.1.19 (`npm test`, 8 tests). The real Trix editor runs in jsdo
 Load the built script after Trix, for example from this repository on jsDelivr:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/trix/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/trix/dist/ai-detector.min.js"></script>
 <script>
   AssetFeedAiDetector.autoAttach({ endpoint: '/api/ai-check' }) // every <trix-editor> on the page, now and later
 </script>
 ```
 
-The script sets `window.AssetFeedAiDetector` with two functions: `autoAttach(options)` takes every `<trix-editor>` on the page, including ones that start later, and `attach(element, options)` takes one. Both give back a detector (`autoAttach` gives a function that stops it). Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `dist/ai-detector.min.js` into your site.
+The script sets `window.AssetFeedAiDetector` with two functions: `autoAttach(options)` takes every `<trix-editor>` on the page, including ones that start later, and `attach(element, options)` takes one. Both give back a detector (`autoAttach` gives a function that stops it). The link points to the v0.2.0 release, so the file does not change under you. To host it yourself, copy `dist/ai-detector.min.js` into your site.
 
-With a bundler: `import { attach } from 'https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/trix/dist/ai-detector.esm.js'` from a copy in your project, then `const detector = attach(document.querySelector('trix-editor'), options)`. `detector.check()` runs a check from your own button, `detector.destroy()` removes the marks, the bar and the listeners.
+With a bundler: `import { attach } from 'https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/trix/dist/ai-detector.esm.js'` from a copy in your project, then `const detector = attach(document.querySelector('trix-editor'), options)`. `detector.check()` runs a check from your own button, `detector.destroy()` removes the marks, the bar and the listeners.
 
 ## Rails ActionText
 
@@ -35,7 +35,7 @@ With a bundler: `import { attach } from 'https://cdn.jsdelivr.net/gh/assetfeed/a
 
 ```erb
 <%# app/views/layouts/application.html.erb %>
-<%= javascript_include_tag "https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/trix/dist/ai-detector.min.js" %>
+<%= javascript_include_tag "https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/trix/dist/ai-detector.min.js" %>
 <script>AssetFeedAiDetector.autoAttach({ endpoint: "<%= ai_check_path %>" })</script>
 ```
 

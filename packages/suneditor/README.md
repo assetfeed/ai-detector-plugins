@@ -20,7 +20,7 @@ Load the built script after SunEditor, for example from this repository on jsDel
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/suneditor@2/dist/suneditor.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/suneditor/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/suneditor/dist/ai-detector.min.js"></script>
 <script>
   SUNEDITOR.create('editor', {
     plugins: [AssetFeedAiDetector.plugin({ endpoint: '/api/ai-check' })],
@@ -29,7 +29,7 @@ Load the built script after SunEditor, for example from this repository on jsDel
 </script>
 ```
 
-The script sets `window.AssetFeedAiDetector.plugin(options)`, which returns a SunEditor command plugin named `aiDetector`. Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `dist/ai-detector.min.js` into your site.
+The script sets `window.AssetFeedAiDetector.plugin(options)`, which returns a SunEditor command plugin named `aiDetector`. The link points to the v0.2.0 release, so the file does not change under you. To host it yourself, copy `dist/ai-detector.min.js` into your site.
 
 With a bundler, copy `dist/ai-detector.esm.js` into your project:
 

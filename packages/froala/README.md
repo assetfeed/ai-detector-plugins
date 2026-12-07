@@ -20,7 +20,7 @@ Load the built script after Froala, for example from this repository on jsDelivr
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/froala-editor@4/js/froala_editor.pkgd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/froala/dist/ai-detector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/froala/dist/ai-detector.min.js"></script>
 <script>
   new FroalaEditor('#editor', {
     toolbarButtons: ['bold', 'italic', 'aiDetector'],
@@ -29,7 +29,7 @@ Load the built script after Froala, for example from this repository on jsDelivr
 </script>
 ```
 
-The script registers the `aiDetector` plugin on `window.FroalaEditor` when it loads, so it has to come after Froala. Pin a tag or a commit instead of `main` for a build you can reproduce, or copy `dist/ai-detector.min.js` into your site.
+The script registers the `aiDetector` plugin on `window.FroalaEditor` when it loads, so it has to come after Froala. The link points to the v0.2.0 release, so the file does not change under you. To host it yourself, copy `dist/ai-detector.min.js` into your site.
 
 With a bundler, copy `dist/ai-detector.esm.js` into your project:
 

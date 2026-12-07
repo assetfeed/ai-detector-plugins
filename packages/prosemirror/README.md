@@ -36,7 +36,7 @@ getAiDetector(view).check() // from your own button; the bar also has one
 Without a bundler, load the global build and hand it the `Plugin` and `PluginKey` of the prosemirror-state your page already has (the global build does not carry its own copy, a second copy of prosemirror-state breaks plugin keys):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/prosemirror/dist/aidetector.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/prosemirror/dist/aidetector.min.js"></script>
 <script>
   // pm = { Plugin, PluginKey } from your prosemirror-state bundle
   const plugin = AssetFeedAiDetector.aiDetector({ endpoint: '/api/ai-check' }, pm)
