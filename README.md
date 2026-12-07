@@ -57,6 +57,8 @@ For django CMS there is a Python package in [`django-cms`](django-cms/README.md)
 
 The script-tag builds load from jsDelivr straight from this repository, pinned to a release tag, for example `https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js`.
 
+For Directus there is a bundle extension in [`directus`](directus/README.md): a bar in the item form that checks the text fields and lists the flagged passages. Install it from the release tarball; it is not on npm. The API key stays on the Directus server.
+
 For Laravel Nova there is a detail-page field in a separate repository: [assetfeed/nova-ai-detector](https://github.com/assetfeed/nova-ai-detector).
 
 For Filament there is a view-page entry in a separate repository: [assetfeed/filament-ai-detector](https://github.com/assetfeed/filament-ai-detector).
