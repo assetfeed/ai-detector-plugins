@@ -1,0 +1,4 @@
+/* AI Detector: the panel under the edit textarea. The marks and the bar bring their own styles. */
+.aid-panel { margin: 6px 0; }
+.aid-panel .aid-text { max-height: 360px; overflow: auto; padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #111827; font: 14px/1.5 sans-serif; }
+.aid-panel .aid-text p { margin: 0 0 6px; }
