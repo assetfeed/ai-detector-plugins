@@ -57,6 +57,16 @@ foreach ([[401, 502], [402, 402], [429, 429], [503, 503], [500, 502], [0, 502]] 
 [$status] = (new AiDetectorClient('k', $stub(200, '{"success":true,"data":{}}')))->check('some text');
 $check('answer without a status is a bad gateway', $status, 502);
 
+// A custom endpoint: https anywhere, plain http only for localhost; anything else is refused before a request is made.
+foreach (['https://example.com/x' => true, 'http://127.0.0.1:8817/x' => true, 'http://localhost/x' => true, 'http://[::1]:8/x' => true, 'http://example.com/x' => false, 'http://127.0.0.1.evil.com/x' => false, 'https://u:p@example.com/x' => false, 'ftp://localhost/x' => false, 'not a url' => false] as $url => $allowed) {
+    $check("endpoint $url", AiDetectorClient::isAllowedEndpoint($url), $allowed);
+}
+$calls = [];
+[$status] = (new AiDetectorClient('k', $stub(200, $ok), 'http://example.com/x'))->check('some text');
+$check('refused endpoint: no request, no key sent', [$status, count($calls)], [400, 0]);
+[$status] = (new AiDetectorClient('k', $stub(200, $ok), 'http://127.0.0.1:8817/x'))->check('some text');
+$check('local endpoint is used', [$status, $calls[0][0]], [200, 'http://127.0.0.1:8817/x']);
+
 // The endpoint's gate: nothing reaches the API unless every check passes.
 $calls = [];
 $c = new AiDetectorClient('k', $stub(200, $ok));

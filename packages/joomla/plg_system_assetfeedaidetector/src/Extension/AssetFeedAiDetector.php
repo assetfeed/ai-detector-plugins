@@ -64,15 +64,26 @@ final class AssetFeedAiDetector extends CMSPlugin implements SubscriberInterface
             $this->canEdit(),
             Session::checkToken('get'),
             (string) file_get_contents('php://input'),
-            new AiDetectorClient(trim((string) $this->params->get('api_key', '')), static function (string $url, array $headers, string $json): array {
-                try {
-                    $response = HttpFactory::getHttp(['userAgent' => AiDetectorClient::USER_AGENT])->post($url, $json, $headers, 60);
-                } catch (\Throwable $e) {
-                    return [0, ''];
-                }
+            new AiDetectorClient(
+                trim((string) $this->params->get('api_key', '')),
+                static function (string $url, array $headers, string $json): array {
+                    try {
+                        // curl only, never following redirects (a redirect would carry the key); 10 s to connect, 60 s in total.
+                        $http = HttpFactory::getHttp([
+                            'userAgent'       => AiDetectorClient::USER_AGENT,
+                            'follow_location' => false,
+                            'transport.curl'  => [CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 60],
+                        ], ['curl']);
+                        $response = $http->post($url, $json, $headers, 60);
+                    } catch (\Throwable $e) {
+                        // The exception text can name the request, so it never leaves this function.
+                        return [0, ''];
+                    }
 
-                return [$response->getStatusCode(), (string) $response->getBody()];
-            })
+                    return [$response->getStatusCode(), (string) $response->getBody()];
+                },
+                trim((string) $this->params->get('endpoint', '')) ?: AiDetectorClient::ENDPOINT
+            )
         );
 
         $app->setHeader('status', (string) $status, true);
