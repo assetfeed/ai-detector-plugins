@@ -1,0 +1,12 @@
+{
+	"@metadata": {
+		"authors": [ "AssetFeed" ]
+	},
+	"aidetector-desc": "Adds a \"Check for AI writing\" bar to the source editor. The text is checked by the AssetFeed AI content detector and the result is drawn on a read-only copy; the page is never changed.",
+	"apihelp-aidetector-summary": "Check a text for AI writing with the AssetFeed detector. The API key is kept on the server.",
+	"apihelp-aidetector-param-title": "Title of the page being edited. The user must be allowed to edit it.",
+	"apihelp-aidetector-param-text": "The text to check, at most 200000 characters.",
+	"apihelp-aidetector-example-1": "Check a text typed into the editor of the page Sandbox.",
+	"right-aidetector-use": "Check texts with the AI detector",
+	"action-aidetector-use": "check texts with the AI detector"
+}

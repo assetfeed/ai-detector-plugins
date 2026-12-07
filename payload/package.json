@@ -1,0 +1,53 @@
+{
+  "name": "payload-plugin-ai-detector",
+  "version": "0.1.0",
+  "description": "Payload plugin that checks the text of a document for AI writing with the AssetFeed AI content detector. The API key stays on the server.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "payload",
+    "payload-plugin",
+    "payloadcms",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-detection",
+    "cms"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "payload"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/payload#readme",
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.0.0",
+    "payload": "^3.0.0",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "scripts": {
+    "build": "node build.mjs && cp src/index.d.ts dist/index.d.ts",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}

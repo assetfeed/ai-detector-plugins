@@ -7,7 +7,7 @@
 	<license>MIT</license>
 	<authorEmail>support@assetfeed.com</authorEmail>
 	<authorUrl>https://assetfeed.com</authorUrl>
-	<version>0.1.0</version>
+	<version>0.1.1</version>
 	<description>PLG_SYSTEM_ASSETFEEDAIDETECTOR_XML_DESCRIPTION</description>
 	<namespace path="src">AssetFeed\Plugin\System\AssetFeedAiDetector</namespace>
 	<files>
@@ -29,6 +29,14 @@
 					type="password"
 					label="PLG_SYSTEM_ASSETFEEDAIDETECTOR_API_KEY_LABEL"
 					description="PLG_SYSTEM_ASSETFEEDAIDETECTOR_API_KEY_DESC"
+					autocomplete="off"
+					filter="string"
+				/>
+				<field
+					name="endpoint"
+					type="text"
+					label="PLG_SYSTEM_ASSETFEEDAIDETECTOR_ENDPOINT_LABEL"
+					description="PLG_SYSTEM_ASSETFEEDAIDETECTOR_ENDPOINT_DESC"
 					autocomplete="off"
 					filter="string"
 				/>

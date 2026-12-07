@@ -37,9 +37,15 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | Summernote | [`@assetfeed/summernote-ai-detector`](packages/summernote/README.md) (script tag, not on npm) | Summernote 0.9.1 (lite) with jQuery 3.8.0, also in Chrome on the demo page |
 | SunEditor | [`@assetfeed/suneditor-ai-detector`](packages/suneditor/README.md) (script tag, not on npm) | SunEditor 2.47.12, also in Chrome on the demo page |
 | EasyMDE | [`@assetfeed/easymde-ai-detector`](packages/easymde/README.md) (script tag, not on npm) | EasyMDE 2.21.0, also in Chrome on the demo page |
-| Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
+| Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Joomla 5.4.12 on PostgreSQL 18, run on a local site in Chrome, once against the live API |
 | Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Grav 1.7.53 with Admin 1.10.65, run on a local site in Chrome, once against the live API |
+| Moodle | [TinyMCE plugin](packages/moodle/README.md) (zip from the release, upload in Install plugins) | Moodle 5.3.1 (PostgreSQL 18), run on a local site in Chrome as a teacher and a student, once against the live API |
+| DokuWiki | [plugin](packages/dokuwiki/README.md) (zip from the release, unpack into `lib/plugins`) | DokuWiki 2026-07-14c with PHP 8.4.27, run on a local wiki in Chrome, once against the live API |
+| MediaWiki | [extension](packages/mediawiki/README.md) (zip from the release, unpack into `extensions`) | MediaWiki 1.47.0 with SQLite, run on a local wiki in Chrome, once against the live API; VisualEditor not supported |
 | django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
+| Strapi | [plugin](strapi/README.md) (tgz from the release) | Strapi 5.65.0 on SQLite, run on a local site in Chrome with a stub and once against the live API |
+| Payload | [plugin](payload/README.md) (tgz from the release) | Payload 3.94.2 on SQLite, run on a local site in Chrome with a stub and once against the live API |
+| Directus | [bundle extension](directus/README.md) (tgz from the release) | Directus 12.5.1 on SQLite, run on a local site in Chrome with a stub and once against the live API |
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
 
@@ -49,11 +55,23 @@ For BookStack there is a theme in [`packages/bookstack`](packages/bookstack/READ
 
 For Decap CMS there is a preview template in [`packages/decap`](packages/decap/README.md): the bar and the marks show in the preview pane of an entry. Load the built script next to Decap; it is not on npm. Put the key on a route of your own server, since the Decap admin page is public.
 
-For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
+For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download `plg_system_assetfeedaidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.3.0) and install it under System → Install → Extensions. The API key stays on the Joomla server.
 
 For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and unpack it into `user/plugins`. The API key stays on the Grav server.
 
+For Moodle there is a TinyMCE plugin in [`packages/moodle`](packages/moodle/README.md): a Check for AI writing button in the editor for users with the `tiny/aidetector:use` capability. Download `moodle-tiny_aidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.3.0) and upload it in Install plugins. The API key stays on the Moodle server.
+
+For DokuWiki there is a plugin in [`packages/dokuwiki`](packages/dokuwiki/README.md): a toolbar button and a bar under the edit textarea that check the page text. Download `dokuwiki-aidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.3.0) and unpack it into `lib/plugins`. The API key stays on the DokuWiki server.
+
+For MediaWiki there is an extension in [`packages/mediawiki`](packages/mediawiki/README.md): a bar above the source editor that checks the page text. Download `mediawiki-AIDetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.3.0), unpack it into `extensions` and add `wfLoadExtension( 'AIDetector' );`. The API key stays on the MediaWiki server.
+
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
+
+For Strapi there is a plugin in [`strapi`](strapi/README.md): a side panel in the Content Manager edit view that checks the text as typed and lists the flagged passages. Install it from the release tarball with `npm install <url>`; it is not in the npm registry. The API key stays on the Strapi server.
+
+For Payload there is a plugin in [`payload`](payload/README.md): a box in the edit view that checks the document as typed and lists the flagged passages. Install it from the release tarball; it is not on npm. The API key stays on the Payload server.
+
+For Directus there is a bundle extension in [`directus`](directus/README.md): a bar in the item form that checks the text fields and lists the flagged passages. Install it from the release tarball; it is not on npm. The API key stays on the Directus server.
 
 The script-tag builds load from jsDelivr straight from this repository, pinned to a release tag, for example `https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js`.
 

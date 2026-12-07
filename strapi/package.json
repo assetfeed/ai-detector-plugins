@@ -1,0 +1,34 @@
+{
+  "name": "strapi-plugin-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector for Strapi 5: a Content Manager side panel that checks the text of an entry for AI writing and lists the flagged passages.",
+  "license": "MIT",
+  "keywords": ["strapi", "strapi-plugin", "ai-detector", "ai-content-detector", "ai-text-detector"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "strapi"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/strapi#readme",
+  "bugs": { "url": "https://github.com/assetfeed/ai-detector-plugins/issues" },
+  "strapi": { "kind": "plugin", "name": "ai-detector", "displayName": "AI detector", "description": "Checks entries for AI writing with the AssetFeed AI content detector." },
+  "exports": {
+    "./strapi-admin": { "import": "./dist/admin/index.mjs", "require": "./dist/admin/index.js", "default": "./dist/admin/index.js" },
+    "./strapi-server": { "require": "./dist/server/index.js", "default": "./dist/server/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "@strapi/strapi": "^5.0.0",
+    "react": "^18.0.0",
+    "styled-components": "^6.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "@assetfeed/ai-detector-core": "file:../packages/core"
+  }
+}

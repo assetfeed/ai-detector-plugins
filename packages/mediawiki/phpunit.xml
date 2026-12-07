@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="vendor/autoload.php" colors="false">
+	<testsuites>
+		<testsuite name="AIDetector"><directory>test</directory></testsuite>
+	</testsuites>
+</phpunit>

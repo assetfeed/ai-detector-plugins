@@ -15,7 +15,7 @@ final class AiDetectorClient
     public const MAX_CHARS = 200000;
 
     /** Joomla's default User-Agent names the Joomla version; ours names only the plugin, never the site. */
-    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Joomla/0.1.0';
+    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Joomla/0.1.1';
 
     /**
      * @param callable(string, array<string,string>, string): array{0:int,1:string} $send  (url, headers, JSON body) => [HTTP status, body]; status 0 when the API was not reached
@@ -41,6 +41,10 @@ final class AiDetectorClient
 
         if (mb_strlen($text) > self::MAX_CHARS) {
             return $this->failure(413, 'The text is too long to check.');
+        }
+
+        if (!self::isAllowedEndpoint($this->endpoint)) {
+            return $this->failure(400, 'The endpoint in the plugin settings must use https (plain http only for localhost).');
         }
 
         if ($this->key === '') {
@@ -72,6 +76,21 @@ final class AiDetectorClient
             $status === 503 => $this->failure(503, 'The detector is busy, try again in a minute.'),
             default => $this->failure(502, 'Could not reach the AI detector.'),
         };
+    }
+
+    /** https anywhere; plain http only for a local test server, so the key never travels in clear text over a network. */
+    public static function isAllowedEndpoint(string $url): bool
+    {
+        $parts = parse_url($url);
+
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host   = strtolower(trim($parts['host'], '[]'));
+
+        return $scheme === 'https' || ($scheme === 'http' && \in_array($host, ['localhost', '127.0.0.1', '::1'], true));
     }
 
     private function failure(int $status, string $message): array

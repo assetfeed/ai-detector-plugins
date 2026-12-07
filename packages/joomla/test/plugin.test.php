@@ -36,7 +36,7 @@ $check('success status', $status, 200);
 $check('success data passes through', $body['data']['verdict'], 'UNSURE');
 $check('url', $calls[0][0], 'https://api.assetfeed.com/api/v1/ai-detector/checks');
 $check('key header', $calls[0][1]['X-Api-Token'], 'k123');
-$check('own user agent, no site url', $calls[0][1]['User-Agent'], 'AI-Detector-by-AssetFeed-Joomla/0.1.0');
+$check('own user agent, no site url', $calls[0][1]['User-Agent'], 'AI-Detector-by-AssetFeed-Joomla/0.1.1');
 $check('body is the trimmed text', json_decode($calls[0][2], true), ['text' => "Hello\nworld"]);
 
 $calls = [];
@@ -57,10 +57,29 @@ foreach ([[401, 502], [402, 402], [429, 429], [503, 503], [500, 502], [0, 502]] 
 [$status] = (new AiDetectorClient('k', $stub(200, '{"success":true,"data":{}}')))->check('some text');
 $check('answer without a status is a bad gateway', $status, 502);
 
+// A custom endpoint: https anywhere, plain http only for localhost; anything else is refused before a request is made.
+foreach (['https://example.com/x' => true, 'http://127.0.0.1:8817/x' => true, 'http://localhost/x' => true, 'http://[::1]:8/x' => true, 'http://example.com/x' => false, 'http://127.0.0.1.evil.com/x' => false, 'https://u:p@example.com/x' => false, 'ftp://localhost/x' => false, 'not a url' => false] as $url => $allowed) {
+    $check("endpoint $url", AiDetectorClient::isAllowedEndpoint($url), $allowed);
+}
+$calls = [];
+[$status] = (new AiDetectorClient('k', $stub(200, $ok), 'http://example.com/x'))->check('some text');
+$check('refused endpoint: no request, no key sent', [$status, count($calls)], [400, 0]);
+[$status] = (new AiDetectorClient('k', $stub(200, $ok), 'http://127.0.0.1:8817/x'))->check('some text');
+$check('local endpoint is used', [$status, $calls[0][0]], [200, 'http://127.0.0.1:8817/x']);
+
 // The endpoint's gate: nothing reaches the API unless every check passes.
 $calls = [];
 $c = new AiDetectorClient('k', $stub(200, $ok));
 $json = '{"text":"some words here"}';
+$check('gate: limited answers 429 and sends nothing', [Bridge::handle('POST', true, true, $json, $c, fn () => true)[0], count($calls)], [429, 0]);
+$t = [];
+$res = [];
+for ($i = 0; $i < 11; $i++) {
+    [$l, $t] = Bridge::throttle($t, 1000);
+    $res[] = $l;
+}
+$check('throttle: 10 pass, the 11th is limited', [count(array_filter($res)), $res[10]], [1, true]);
+$check('throttle: free again after a minute, bad store is empty', [Bridge::throttle($t, 1061)[0], Bridge::throttle('x', 5)[0]], [false, false]);
 $check('gate: GET', Bridge::handle('GET', true, true, $json, $c)[0], 405);
 $check('gate: user cannot edit', Bridge::handle('POST', false, true, $json, $c)[0], 403);
 $check('gate: bad token', Bridge::handle('POST', true, false, $json, $c)[0], 403);

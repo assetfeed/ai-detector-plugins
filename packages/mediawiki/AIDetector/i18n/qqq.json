@@ -1,0 +1,12 @@
+{
+	"@metadata": {
+		"authors": []
+	},
+	"aidetector-desc": "{{desc|name=AIDetector|url=https://www.mediawiki.org/wiki/Extension:AIDetector}}",
+	"apihelp-aidetector-summary": "{{doc-apihelp-summary|aidetector}}",
+	"apihelp-aidetector-param-title": "{{doc-apihelp-param|aidetector|title}}",
+	"apihelp-aidetector-param-text": "{{doc-apihelp-param|aidetector|text}}",
+	"apihelp-aidetector-example-1": "{{doc-apihelp-example|aidetector}}",
+	"right-aidetector-use": "{{doc-right|aidetector-use}}",
+	"action-aidetector-use": "{{doc-action|aidetector-use}}"
+}

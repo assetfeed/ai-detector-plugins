@@ -1,0 +1,21 @@
+{
+  "name": "@assetfeed/moodle-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector plugin for the Moodle TinyMCE editor: a Check for AI writing button, with the API key kept on the server. Installed from a zip, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/moodle"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "zip": "node scripts/build.mjs --zip",
+    "test": "node --test test/*.test.js && php test/client.test.php"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  }
+}
