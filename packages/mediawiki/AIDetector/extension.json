@@ -1,0 +1,63 @@
+{
+	"name": "AIDetector",
+	"version": "0.1.0",
+	"author": [ "AssetFeed" ],
+	"url": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/mediawiki",
+	"descriptionmsg": "aidetector-desc",
+	"license-name": "MIT",
+	"type": "other",
+	"requires": {
+		"MediaWiki": ">= 1.43.0"
+	},
+	"manifest_version": 2,
+	"AvailableRights": [ "aidetector-use" ],
+	"GroupPermissions": {
+		"user": {
+			"aidetector-use": true
+		}
+	},
+	"RateLimits": {
+		"aidetector": {
+			"user": [ 10, 60 ],
+			"newbie": [ 3, 60 ]
+		}
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\AIDetector\\": "includes/"
+	},
+	"APIModules": {
+		"aidetector": {
+			"class": "MediaWiki\\Extension\\AIDetector\\ApiAIDetector",
+			"services": [ "HttpRequestFactory" ]
+		}
+	},
+	"Hooks": {
+		"BeforePageDisplay": "main"
+	},
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\AIDetector\\Hooks"
+		}
+	},
+	"config": {
+		"AIDetectorApiKey": {
+			"value": "",
+			"description": "AssetFeed API key. Set it in LocalSettings.php; it is read on the server only and is never sent to the browser."
+		},
+		"AIDetectorEndpoint": {
+			"value": "https://api.assetfeed.com/api/v1/ai-detector/checks",
+			"description": "Detector address. Must be https; plain http is accepted for localhost only (for tests)."
+		}
+	},
+	"MessagesDirs": {
+		"AIDetector": [ "i18n" ]
+	},
+	"ResourceModules": {
+		"ext.aidetector": {
+			"localBasePath": "resources",
+			"remoteExtPath": "AIDetector/resources",
+			"packageFiles": [ "ext.aidetector.js" ],
+			"dependencies": [ "mediawiki.api", "jquery.textSelection" ]
+		}
+	}
+}

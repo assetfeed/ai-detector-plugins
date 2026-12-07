@@ -1,0 +1,21 @@
+{
+  "name": "@assetfeed/mediawiki-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector extension for MediaWiki: a Check for AI writing bar in the source editor, with the API key kept on the server. Installed from a zip, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/mediawiki"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=iife --target=es2018 --outfile=AIDetector/resources/ext.aidetector.js",
+    "zip": "node scripts/build.mjs --zip",
+    "test": "node --test test/*.test.js && vendor/bin/phpunit"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  }
+}

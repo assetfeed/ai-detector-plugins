@@ -42,6 +42,8 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | Moodle | [TinyMCE plugin](packages/moodle/README.md) (zip from the release, upload in Install plugins) | Moodle 5.3.1 (PostgreSQL 18), run on a local site in Chrome as a teacher and a student, once against the live API |
 
 | DokuWiki | [plugin](packages/dokuwiki/README.md) (zip from the release, unpack into `lib/plugins`) | DokuWiki 2026-07-14c with PHP 8.4.27, run on a local wiki in Chrome, once against the live API |
+
+| MediaWiki | [extension](packages/mediawiki/README.md) (zip from the release, unpack into `extensions`) | MediaWiki 1.47.0 with SQLite, run on a local wiki in Chrome, once against the live API; VisualEditor not supported |
 | django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
 | Strapi | [plugin](strapi/README.md) (tgz from the release) | Strapi 5.65.0 on SQLite, run on a local site in Chrome with a stub and once against the live API |
 
