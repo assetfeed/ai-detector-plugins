@@ -5,7 +5,7 @@ A TinyMCE plugin (`tiny_aidetector`) for Moodle. A toolbar button, **Check for A
 ## Install
 
 - Moodle 4.2 or later; English text of at least 50 words.
-- Download `aidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/download/v0.3.0/aidetector.zip).
+- Download `moodle-tiny_aidetector.zip` from the [v0.3.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/download/v0.3.0/moodle-tiny_aidetector.zip).
 - Site administration > Plugins > Install plugins, upload the zip. Or unpack it to `lib/editor/tiny/plugins/aidetector` (`public/lib/editor/tiny/plugins/aidetector` on Moodle 5.1 and later) and run the upgrade.
 
 ## Settings

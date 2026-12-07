@@ -6,8 +6,8 @@ Extension `AIDetector`: a **Check for AI writing** bar above the source editor. 
 
 ```sh
 cd extensions
-curl -LO https://github.com/assetfeed/ai-detector-plugins/releases/download/v0.3.0/AIDetector.zip
-unzip AIDetector.zip   # creates extensions/AIDetector
+curl -LO https://github.com/assetfeed/ai-detector-plugins/releases/download/v0.3.0/mediawiki-AIDetector.zip
+unzip mediawiki-AIDetector.zip   # creates extensions/AIDetector
 ```
 
 Add to `LocalSettings.php`:
