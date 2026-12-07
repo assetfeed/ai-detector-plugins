@@ -103,4 +103,24 @@ final class client {
 
         return [$status, is_string($raw) ? $raw : ''];
     }
+
+    /**
+     * Counts one check for a user in a cache (get/set, ttl 60 s); true when there were already $limit in the last minute.
+     * shortcut: get then set is not atomic, so a burst of parallel requests can slip a few extra checks through.
+     *
+     * @param object $cache a \cache of the "throttle" definition (or any object with get($key) and set($key, $value))
+     */
+    public static function throttled(object $cache, int $userid, int $now, int $limit = 10): bool {
+        $times = $cache->get($userid);
+        $times = array_values(array_filter(is_array($times) ? $times : [], static fn($t) => $now - $t < 60));
+
+        if (count($times) >= $limit) {
+            return true;
+        }
+
+        $times[] = $now;
+        $cache->set($userid, $times);
+
+        return false;
+    }
 }

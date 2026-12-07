@@ -33,6 +33,12 @@ class check_text extends external_api {
         self::validate_context($context);
         require_capability('tiny/aidetector:use', $context);
 
+        global $USER;
+
+        if (client::throttled(\cache::make('tiny_aidetector', 'throttle'), (int) $USER->id, time())) {
+            return ['error' => 429, 'message' => 'Too many checks at once. Try again in a minute.', 'json' => ''];
+        }
+
         $client = new client(
             (string) get_config('tiny_aidetector', 'apikey'),
             $send,

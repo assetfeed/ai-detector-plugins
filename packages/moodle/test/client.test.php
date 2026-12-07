@@ -61,6 +61,22 @@ namespace {
         $check("endpoint $url", client::endpoint_allowed($url), $allowed);
     }
 
+    // Rate limit: 10 checks a minute per user, through the cache.
+    $cache = new class {
+        public array $d = [];
+        public function get($k) { return $this->d[$k] ?? false; }
+        public function set($k, $v) { $this->d[$k] = $v; }
+    };
+    $res = [];
+    for ($i = 0; $i < 11; $i++) {
+        $res[] = client::throttled($cache, 5, 1000);
+    }
+    $check('throttle: 10 pass, the 11th is limited', [count(array_filter($res)), $res[10]], [1, true]);
+    $check('throttle: other user and a later minute are free', [client::throttled($cache, 6, 1000), client::throttled($cache, 5, 1061)], [false, false]);
+    $check('external: throttle runs before the client call', strpos(file_get_contents($plugin . '/classes/external/check_text.php'), 'throttled(') < strpos(file_get_contents($plugin . '/classes/external/check_text.php'), 'new client('), true);
+    $caches = file_get_contents($plugin . '/db/caches.php');
+    $check('cache definition: application mode, simplekeys, ttl 60, lang string', [str_contains($caches, 'MODE_APPLICATION'), str_contains($caches, "'simplekeys' => true"), str_contains($caches, "'ttl' => 60"), str_contains(file_get_contents($plugin . '/lang/en/tiny_aidetector.php'), 'cachedef_throttle')], [true, true, true, true]);
+
     // The files Moodle reads.
     $services = file_get_contents($plugin . '/db/services.php');
     $check('service is ajax and needs login', [str_contains($services, "'ajax' => true"), str_contains($services, "'loginrequired' => true")], [true, true]);
