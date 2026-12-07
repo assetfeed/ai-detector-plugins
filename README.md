@@ -49,9 +49,9 @@ For BookStack there is a theme in [`packages/bookstack`](packages/bookstack/READ
 
 For Decap CMS there is a preview template in [`packages/decap`](packages/decap/README.md): the bar and the marks show in the preview pane of an entry. Load the built script next to Decap; it is not on npm. Put the key on a route of your own server, since the Decap admin page is public.
 
-For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
+For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
 
-For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and unpack it into `user/plugins`. The API key stays on the Grav server.
+For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and unpack it into `user/plugins`. The API key stays on the Grav server.
 
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
 
