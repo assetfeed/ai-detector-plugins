@@ -8,6 +8,9 @@ export const API_URL = 'https://api.assetfeed.com/api/v1/ai-detector/checks'
 export const MIN_WORDS = 50
 export const MAX_WORDS = 30000
 const MAX_LINES = 20000
+const MAX_CHARS = 200000
+const RATE_LIMIT = 10 // checks per user per minute
+const hits = new Map() // shortcut: in-memory per process, upstream also limits; upgrade to a shared store for multi-instance setups
 const USER_AGENT = 'AI-Detector-by-AssetFeed-Payload/0.1.0'
 
 // Fixed strings only: an upstream message or an exception text could carry headers.
@@ -43,14 +46,29 @@ function originAllowed(req) {
     return own.includes(origin)
 }
 
-/** Can this user edit this document (or create one, without an id)? Uses the collection's own access function. */
+/** True when the user has used up the checks of this minute; otherwise counts this one. */
+function throttled(userId, limit) {
+    const now = Date.now()
+    const recent = (hits.get(userId) ?? []).filter((t) => now - t < 60000)
+
+    if (recent.length >= limit) {
+        hits.set(userId, recent)
+        return true
+    }
+
+    hits.set(userId, [...recent, now])
+
+    return false
+}
+
+/** Can this user update this saved document? Uses the collection's own update access function. */
 async function canEdit(req, slug, id) {
-    const config = req.payload.collections[slug].config
-    const rule = id ? config.access.update : config.access.create
-    const result = await rule({ req, id: id || undefined, data: undefined })
+    if (!id) return false
+
+    const result = await req.payload.collections[slug].config.access.update({ req, id, data: undefined })
 
     if (!result) return false
-    if (result === true || !id) return true
+    if (result === true) return true
 
     // A query (for example "only my own documents"): the document must match it.
     const { totalDocs } = await req.payload.count({ collection: slug, where: { and: [{ id: { equals: id } }, result] }, overrideAccess: true })
@@ -74,7 +92,11 @@ export function createHandler(slug, options = {}) {
         const id = body?.id === undefined || body?.id === null || body?.id === '' ? undefined : body.id
 
         if (id !== undefined && typeof id !== 'string' && typeof id !== 'number') return json(400, { error: 'Invalid document id.' })
-        if (!(await canEdit(req, slug, id))) return json(403, { error: 'You are not allowed to edit this document.' })
+        if (id === undefined && !options.access) return json(403, { error: 'Save the document once to check it.' })
+
+        const access = options.access ?? (({ req: r, collection, id: i }) => canEdit(r, collection, i))
+
+        if (!(await access({ req, collection: slug, id }))) return json(403, { error: 'You are not allowed to edit this document.' })
 
         const lines = body?.lines
 
@@ -83,10 +105,15 @@ export function createHandler(slug, options = {}) {
         }
 
         const text = lines.join('\n')
+
+        if (text.length > MAX_CHARS) return json(413, { error: 'The text is too long to check.' })
+
         const words = text.split(/\s+/).filter(Boolean).length
 
         if (words < MIN_WORDS) return json(422, { error: `The document has ${words} words of text. The detector needs at least ${MIN_WORDS}.` })
         if (words > MAX_WORDS) return json(422, { error: `The document has ${words} words of text. The detector accepts up to ${MAX_WORDS}.` })
+
+        if (throttled(req.user.id, options.rateLimit ?? RATE_LIMIT)) return json(429, { error: 'Too many checks at once. Try again in a minute.' })
 
         const key = (process.env.ASSETFEED_API_KEY ?? '').trim()
 
@@ -129,7 +156,7 @@ export function createHandler(slug, options = {}) {
 }
 
 /**
- * @param {{ collections: string[], endpoint?: string }} options  collection slugs; endpoint only for tests (https, or http on localhost)
+ * @param {{ collections: string[], access?: Function, rateLimit?: number, endpoint?: string }} options  collection slugs; access and rateLimit as in the README; endpoint only for tests (https, or http on localhost)
  */
 export const aiDetectorPlugin = (options) => (config) => {
     const slugs = options?.collections ?? []

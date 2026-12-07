@@ -58,7 +58,8 @@ beforeEach(() => {
 })
 afterEach(() => (globalThis.fetch = realFetch))
 
-const req = ({ user = { id: 1 }, body = { lines: [words(60)] }, origin, access = () => true, count } = {}) => ({
+let uid = 100
+const req = ({ user = { id: ++uid }, body = { id: 1, lines: [words(60)] }, origin, access = () => true, count } = {}) => ({
     user,
     url: 'http://localhost:8802/api/pages/ai-detector',
     headers: new Headers(origin ? { origin } : {}),
@@ -100,7 +101,7 @@ test('forwards the text with the key, strips unknown fields, never returns the k
 test('short text, missing key, bad endpoint and upstream errors map to fixed strings', async () => {
     const h = createHandler('pages', { endpoint: 'http://127.0.0.1:9/x' })
 
-    assert.equal((await h(req({ body: { lines: ['few words'] } }))).status, 422)
+    assert.equal((await h(req({ body: { id: 1, lines: ['few words'] } }))).status, 422)
     globalThis.fetch = async () => new Response('{"message":"leak secret-key"}', { status: 402 })
     const r = await h(req())
 
@@ -109,4 +110,44 @@ test('short text, missing key, bad endpoint and upstream errors map to fixed str
     assert.equal((await createHandler('pages', { endpoint: 'http://evil.test/x' })(req())).status, 500)
     delete process.env[KEY]
     assert.equal((await h(req())).status, 500)
+})
+
+test('without an id the check is refused unless custom access allows it', async () => {
+    const h = createHandler('pages', { endpoint: 'http://127.0.0.1:9/x' })
+    const res = await h(req({ body: { lines: [words(60)] } }))
+
+    assert.equal(res.status, 403)
+    assert.equal((await res.json()).error, 'Save the document once to check it.')
+    assert.equal(calls.length, 0)
+    assert.equal((await createHandler('pages', { endpoint: 'http://127.0.0.1:9/x', access: () => true })(req({ body: { lines: [words(60)] } }))).status, 200)
+    assert.equal((await createHandler('pages', { access: () => false })(req())).status, 403)
+})
+
+test('custom access gets req, collection and id', async () => {
+    let seen
+    const h = createHandler('pages', { endpoint: 'http://127.0.0.1:9/x', access: (a) => ((seen = a), true) })
+
+    await h(req({ body: { id: 7, lines: [words(60)] }, access: () => false }))
+    assert.deepEqual([seen.collection, seen.id, !!seen.req], ['pages', 7, true])
+})
+
+test('text over 200000 characters is refused with 413', async () => {
+    const res = await createHandler('pages', { access: () => true })(req({ body: { id: 1, lines: ['a '.repeat(100001)] } }))
+
+    assert.equal(res.status, 413)
+    assert.equal(calls.length, 0)
+})
+
+test('the 11th check of a user within a minute answers 429 without an upstream call', async () => {
+    const h = createHandler('pages', { endpoint: 'http://127.0.0.1:9/x' })
+    const user = { id: 'throttled' }
+
+    for (let i = 0; i < 10; i++) assert.equal((await h(req({ user }))).status, 200)
+
+    const res = await h(req({ user }))
+
+    assert.equal(res.status, 429)
+    assert.equal((await res.json()).error, 'Too many checks at once. Try again in a minute.')
+    assert.equal(calls.length, 10)
+    assert.equal((await h(req({ user: { id: 'other' } }))).status, 200)
 })

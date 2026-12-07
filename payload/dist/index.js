@@ -3,6 +3,9 @@ var API_URL = "https://api.assetfeed.com/api/v1/ai-detector/checks";
 var MIN_WORDS = 50;
 var MAX_WORDS = 3e4;
 var MAX_LINES = 2e4;
+var MAX_CHARS = 2e5;
+var RATE_LIMIT = 10;
+var hits = /* @__PURE__ */ new Map();
 var USER_AGENT = "AI-Detector-by-AssetFeed-Payload/0.1.0";
 var STATUS_TEXT = {
   401: "AssetFeed rejected the API key.",
@@ -26,12 +29,21 @@ function originAllowed(req) {
   const own = [new URL(req.url).origin, req.payload.config.serverURL, ...req.payload.config.csrf ?? []];
   return own.includes(origin);
 }
+function throttled(userId, limit) {
+  const now = Date.now();
+  const recent = (hits.get(userId) ?? []).filter((t) => now - t < 6e4);
+  if (recent.length >= limit) {
+    hits.set(userId, recent);
+    return true;
+  }
+  hits.set(userId, [...recent, now]);
+  return false;
+}
 async function canEdit(req, slug, id) {
-  const config = req.payload.collections[slug].config;
-  const rule = id ? config.access.update : config.access.create;
-  const result = await rule({ req, id: id || void 0, data: void 0 });
+  if (!id) return false;
+  const result = await req.payload.collections[slug].config.access.update({ req, id, data: void 0 });
   if (!result) return false;
-  if (result === true || !id) return true;
+  if (result === true) return true;
   const { totalDocs } = await req.payload.count({ collection: slug, where: { and: [{ id: { equals: id } }, result] }, overrideAccess: true });
   return totalDocs > 0;
 }
@@ -47,15 +59,19 @@ function createHandler(slug, options = {}) {
     }
     const id = body?.id === void 0 || body?.id === null || body?.id === "" ? void 0 : body.id;
     if (id !== void 0 && typeof id !== "string" && typeof id !== "number") return json(400, { error: "Invalid document id." });
-    if (!await canEdit(req, slug, id)) return json(403, { error: "You are not allowed to edit this document." });
+    if (id === void 0 && !options.access) return json(403, { error: "Save the document once to check it." });
+    const access = options.access ?? (({ req: r, collection, id: i }) => canEdit(r, collection, i));
+    if (!await access({ req, collection: slug, id })) return json(403, { error: "You are not allowed to edit this document." });
     const lines = body?.lines;
     if (!Array.isArray(lines) || lines.length > MAX_LINES || lines.some((l) => typeof l !== "string")) {
       return json(400, { error: "Send the text as a list of lines." });
     }
     const text = lines.join("\n");
+    if (text.length > MAX_CHARS) return json(413, { error: "The text is too long to check." });
     const words = text.split(/\s+/).filter(Boolean).length;
     if (words < MIN_WORDS) return json(422, { error: `The document has ${words} words of text. The detector needs at least ${MIN_WORDS}.` });
     if (words > MAX_WORDS) return json(422, { error: `The document has ${words} words of text. The detector accepts up to ${MAX_WORDS}.` });
+    if (throttled(req.user.id, options.rateLimit ?? RATE_LIMIT)) return json(429, { error: "Too many checks at once. Try again in a minute." });
     const key = (process.env.ASSETFEED_API_KEY ?? "").trim();
     if (!key) return json(500, { error: "ASSETFEED_API_KEY is not set on the server." });
     const url = options.endpoint || process.env.ASSETFEED_API_ENDPOINT || API_URL;

@@ -28,7 +28,8 @@ npx payload generate:importmap
 
 - `collections`: slugs of the collections that get the box.
 - `ASSETFEED_API_KEY`: your key from [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=payload-ai-detector&utm_medium=readme).
-- The endpoint `POST /api/<collection>/ai-detector` needs a login, the collection's own `update` access (`create` for a new document) and an origin from `serverURL` or `csrf`.
+- The endpoint `POST /api/<collection>/ai-detector` needs a login, the collection's own `update` access (a saved document is required) and an origin from `serverURL` or `csrf`.
+- `access` (optional): `({ req, collection, id }) => boolean | Promise<boolean>`. Default: the user can update the saved document; requests without an id are refused. `rateLimit` (optional): checks per user per minute, default 10 (answer 429); text over 200,000 characters answers 413.
 - English text, 50 to 30,000 words. Titles, slugs and emails are not sent.
 
 ## Tested
