@@ -87,6 +87,7 @@ final class Client
         return match (true) {
             $status === 401 => $this->failure(502, 'AssetFeed rejected the API key.'),
             $status === 402 => $this->failure(402, 'Not enough credits for this check.'),
+            $status === 422 => [200, ['success' => true, 'data' => ['status' => 'too_short']]],
             $status === 429 => $this->failure(429, 'Too many checks at once. Try again in a minute.'),
             $status === 503 => $this->failure(503, 'The detector is busy, try again in a minute.'),
             default => $this->failure(502, 'Could not reach the AI detector.'),

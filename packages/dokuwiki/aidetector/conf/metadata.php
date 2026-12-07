@@ -4,3 +4,4 @@
  */
 $meta['apikey']   = ['password'];
 $meta['endpoint'] = ['string', '_pattern' => '#^(https://\S+|http://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(/\S*)?)?$#'];
+$meta['groups']   = ['string'];

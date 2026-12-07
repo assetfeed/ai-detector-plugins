@@ -50,6 +50,13 @@ class action_plugin_aidetector extends ActionPlugin
         $tokenOk = $post && $loggedIn && checkSecurityToken($INPUT->post->str('sectok'));
         $canEdit = $id !== '' && auth_quickaclcheck($id) >= AUTH_EDIT;
 
+        global $USERINFO, $conf;
+
+        $user = $INPUT->server->str('REMOTE_USER');
+        $groups = trim((string) $this->getConf('groups'));
+        $groupOk = $groups === '' || auth_isMember($groups, $user, (array) ($USERINFO['grps'] ?? []));
+        $limited = static fn (): bool => Gate::throttled($conf['cachedir'] . '/aidetector-' . md5($user) . '.json', time());
+
         $client = new Client(
             (string) $this->getConf('apikey'),
             [Client::class, 'curlSend'],
@@ -62,6 +69,8 @@ class action_plugin_aidetector extends ActionPlugin
             $canEdit,
             $INPUT->post->has('text') ? $INPUT->post->str('text') : null,
             $client,
+            $groupOk,
+            $limited,
         );
 
         http_response_code($status);

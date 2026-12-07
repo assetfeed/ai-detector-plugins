@@ -4,3 +4,4 @@
  */
 $conf['apikey']   = '';
 $conf['endpoint'] = '';
+$conf['groups']   = '';

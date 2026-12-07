@@ -15,6 +15,7 @@ Or upload the zip in Admin, Extension Manager, Manual Install. The folder must b
 ## Settings
 
 - Admin, Configuration Settings, AI Detector: `apikey` (password field, from [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme)).
+- `groups`: comma list of groups allowed to check (empty: any user with edit rights). Each user gets 10 checks a minute.
 - `endpoint`: leave empty (tests only; https, or http on localhost).
 - Needs PHP curl. English text, at least 50 words, up to 200,000 characters.
 

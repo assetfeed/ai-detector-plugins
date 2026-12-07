@@ -97,12 +97,27 @@ $check('gate: nothing was sent upstream', count($calls), 0);
 [$status, $body] = Gate::handle('post', true, true, true, 'some words', $c);
 $check('gate: all good', [$status, $body['data']['status'], count($calls)], [200, 'ok', 1]);
 
+$check('gate: group not allowed', Gate::handle('POST', true, true, true, 'some words', $c, false)[0], 403);
+$check('gate: limited answers 429', Gate::handle('POST', true, true, true, 'some words', $c, true, fn () => true)[0], 429);
+$check('gate: group refusal and limit sent nothing upstream', count($calls), 1);
+$file = sys_get_temp_dir() . '/aidetector-test-' . getmypid() . '.json';
+$res = [];
+for ($i = 0; $i < 11; $i++) {
+    $res[] = Gate::throttled($file, 1000);
+}
+$check('throttle: 10 pass, the 11th is limited', [count(array_filter($res)), $res[10]], [1, true]);
+$check('throttle: free again after a minute', Gate::throttled($file, 1061), false);
+@unlink($file);
+$stub422 = new Client('k', $stub(422, '{"message":"short"}'));
+$check('client: upstream 422 is too_short', $stub422->check('some words')[1]['data']['status'] ?? null, 'too_short');
+
 // The plugin files: the call name the script posts, the checks in action.php, the password setting, no key in the browser files.
 $php = file_get_contents($plugin . '/action.php');
 $js = file_get_contents($plugin . '/script.js');
 $check('call name is the same in the gate and in the script', [Gate::CALL, str_contains($js, 'plugin_aidetector')], ['plugin_aidetector', true]);
 $check('action: security token', str_contains($php, 'checkSecurityToken('), true);
 $check('action: edit permission', str_contains($php, 'auth_quickaclcheck($id) >= AUTH_EDIT'), true);
+$check('action: groups and throttle', str_contains($php, 'auth_isMember(') && str_contains($php, 'Gate::throttled('), true);
 $check('action: key from the plugin config', str_contains($php, "getConf('apikey')"), true);
 $check('action: only the unknown-call event of this plugin', str_contains($php, 'if ($event->data !== Gate::CALL)'), true);
 $check('metadata: apikey is a password setting', (bool) preg_match("/meta\['apikey'\]\s*=\s*\['password'\]/", file_get_contents($plugin . '/conf/metadata.php')), true);
