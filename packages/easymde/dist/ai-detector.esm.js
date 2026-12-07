@@ -1450,6 +1450,8 @@ function attach(easymde, options = {}, deps = {}) {
     source: "easymde-ai-detector",
     options,
     root: () => wrapper,
+    // CodeMirror fills an empty line with a zero width space in span[cm-text]; it is not the author's.
+    exclude: "[cm-text]",
     blocks: () => collect(cm),
     placeBar: (bar) => (easymde.gui?.statusbar ?? wrapper).after(bar)
   }, deps);
