@@ -105,6 +105,8 @@ async function check({ text, key, endpoint = ENDPOINT, send: transport = send })
 
 // src/server/index.js
 var UPDATE = "plugin::content-manager.explorer.update";
+var LIMIT = 10;
+var hits = /* @__PURE__ */ new Map();
 var controller = ({ strapi }) => ({
   async check(ctx) {
     const { uid, text } = ctx.request.body ?? {};
@@ -116,6 +118,12 @@ var controller = ({ strapi }) => ({
     if (can.cannot.update()) {
       return ctx.forbidden(`Missing ${UPDATE} for ${uid}.`);
     }
+    const userId = ctx.state.user?.id ?? "anonymous";
+    const now = Date.now();
+    const recent = (hits.get(userId) ?? []).filter((t) => now - t < 6e4);
+    hits.set(userId, recent);
+    if (recent.length >= LIMIT) return ctx.tooManyRequests("Too many checks at once. Try again in a minute.");
+    recent.push(now);
     const cfg = (name) => strapi.config.get(`plugin::ai-detector.${name}`);
     const [status, body] = await check({ text, key: cfg("apiKey") || process.env.ASSETFEED_API_KEY || "", endpoint: cfg("endpoint") || ENDPOINT });
     ctx.status = status;

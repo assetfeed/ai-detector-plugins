@@ -71,3 +71,30 @@ test('check guards: empty, no key, bad endpoint, too long', async () => {
     assert.equal((await check({ text: 'x', key: 'k', endpoint: 'http://example.com', send: never }))[0], 500)
     assert.equal((await check({ text: 'x'.repeat(200001), key: 'k', send: never }))[0], 413)
 })
+
+test('the controller allows 10 checks a minute per admin and answers 429 after that, without an upstream call', async () => {
+    const { default: plugin } = await import('../src/server/index.js')
+    const strapi = {
+        contentTypes: { 'api::a.a': {} },
+        config: { get: () => '' },
+        plugin: () => ({ service: () => ({ create: () => ({ cannot: { update: () => false } }) }) }),
+    }
+    const run = (id) => {
+        const ctx = {
+            request: { body: { uid: 'api::a.a', text: 'x' } },
+            state: { user: { id }, userAbility: {} },
+            badRequest: () => 400,
+            forbidden: () => 403,
+            tooManyRequests: (message) => ((ctx.status = 429), (ctx.body = message)),
+        }
+        return plugin.controllers.check({ strapi }).check(ctx).then(() => ctx)
+    }
+
+    for (let i = 0; i < 10; i++) assert.notEqual((await run(1)).status, 429)
+
+    const limited = await run(1)
+
+    assert.equal(limited.status, 429)
+    assert.equal(limited.body, 'Too many checks at once. Try again in a minute.')
+    assert.notEqual((await run(2)).status, 429)
+})

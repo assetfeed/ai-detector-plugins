@@ -22,7 +22,7 @@ Rebuild the admin (`npm run build`).
 - `ASSETFEED_API_KEY` (env) or `apiKey` (plugin config): the AssetFeed API key. Create one at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 - `endpoint`: for tests only; https, or http on localhost.
 - Fields read: `text`, `richtext` (Markdown), `blocks`, and these inside components and dynamic zones. English, 50 to 30,000 words.
-- Route: `POST /admin/ai-detector/check`. It needs the admin's bearer JWT (Strapi's admin API does not use cookies or CSRF tokens) and `plugin::content-manager.explorer.update` on the content type. The permission is per type; entry conditions are not checked.
+- Route: `POST /admin/ai-detector/check`. It needs the admin's bearer JWT (Strapi's admin API does not use cookies or CSRF tokens) and `plugin::content-manager.explorer.update` on the content type. The permission is per type; entry conditions are not checked. So the `update` permission on a content type is the permission to run checks (and spend credits); each admin gets 10 checks a minute (429 beyond).
 
 ## Tested
 
