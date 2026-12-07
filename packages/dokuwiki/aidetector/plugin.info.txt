@@ -1,0 +1,7 @@
+base   aidetector
+author AssetFeed
+email  support@assetfeed.com
+date   2026-12-08
+name   AI Detector
+desc   Check the page text for AI writing from the edit form. Marks likely AI-written passages on a read-only copy under the editor.
+url    https://www.dokuwiki.org/plugin:aidetector

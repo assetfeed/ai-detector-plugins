@@ -1,0 +1,20 @@
+{
+  "name": "@assetfeed/dokuwiki-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector plugin for DokuWiki: a Check for AI writing button in the edit form, with the API key kept on the server. Installed from a zip, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/dokuwiki"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --format=iife --outfile=aidetector/script.js",
+    "test": "node --test test/*.test.js && php test/client.test.php"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  }
+}
