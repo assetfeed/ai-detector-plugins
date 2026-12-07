@@ -67,7 +67,7 @@ For MediaWiki there is an extension in [`packages/mediawiki`](packages/mediawiki
 
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
 
-For Strapi there is a plugin in [`strapi`](strapi/README.md): a side panel in the Content Manager edit view that checks the text as typed and lists the flagged passages. Install it from the release tarball with npm; it is not on npm. The API key stays on the Strapi server.
+For Strapi there is a plugin in [`strapi`](strapi/README.md): a side panel in the Content Manager edit view that checks the text as typed and lists the flagged passages. Install it from the release tarball with `npm install <url>`; it is not in the npm registry. The API key stays on the Strapi server.
 
 For Payload there is a plugin in [`payload`](payload/README.md): a box in the edit view that checks the document as typed and lists the flagged passages. Install it from the release tarball; it is not on npm. The API key stays on the Payload server.
 

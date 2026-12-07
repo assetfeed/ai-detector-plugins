@@ -22,14 +22,13 @@ Rebuild the admin (`npm run build`).
 - `ASSETFEED_API_KEY` (env) or `apiKey` (plugin config): the AssetFeed API key. Create one at [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&utm_medium=readme).
 - `endpoint`: for tests only; https, or http on localhost.
 - Fields read: `text`, `richtext` (Markdown), `blocks`, and these inside components and dynamic zones. English, 50 to 30,000 words.
-- Route: `POST /admin/ai-detector/check`. It needs the admin's bearer JWT (Strapi's admin API does not use cookies or CSRF tokens) and `plugin::content-manager.explorer.update` on the content type. The permission is per type; entry conditions are not checked. So the `update` permission on a content type is the permission to run checks (and spend credits); each admin gets 10 checks a minute (429 beyond).
+- Route: `POST /admin/ai-detector/check`. It needs the admin's bearer JWT and `plugin::content-manager.explorer.update` on the content type. Entry conditions are not checked, so `update` on a type lets an admin run checks and spend credits. Limit: 10 checks a minute per admin (429 beyond).
 
 ## Tested
 
 - Strapi 5.65.0, Node 22, SQLite, Chrome headless (Playwright), local site.
 - `npm test` (7 tests, no network).
-- Live against a local stub: button and bar show, share, marks and hover card show; the stub got the text and `X-Api-Token`; the database rows were identical after a check; the key was in no browser response.
-- Refused with 401 (no or invalid token), 403 (role without update), 404 (GET), 400 (unknown or admin content type).
+- Live on a local site: button, bar, marks, hover card; entries unchanged, key never in a browser response. Refused: 401, 403, 404 (GET), 400.
 - One check against the real API from the panel.
 - Not run: Strapi 5 older than 5.65, other databases, i18n locales, Windows.
 

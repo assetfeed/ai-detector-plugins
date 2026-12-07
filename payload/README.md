@@ -29,14 +29,16 @@ npx payload generate:importmap
 - `collections`: slugs of the collections that get the box.
 - `ASSETFEED_API_KEY`: your key from [assetfeed.com/api-keys](https://assetfeed.com/api-keys?utm_source=payload-ai-detector&utm_medium=readme).
 - The endpoint `POST /api/<collection>/ai-detector` needs a login, the collection's own `update` access (a saved document is required) and an origin from `serverURL` or `csrf`.
-- `access` (optional): `({ req, collection, id }) => boolean | Promise<boolean>`. Default: the user can update the saved document; requests without an id are refused. `rateLimit` (optional): checks per user per minute, default 10 (answer 429); text over 200,000 characters answers 413.
+- `access` (optional): a function that replaces the default (update access on the saved document). `rateLimit` (optional): checks per user per minute, default 10 (answer 429); text over 200,000 characters answers 413.
 - English text, 50 to 30,000 words. Titles, slugs and emails are not sent.
 
 ## Tested
 
 - Payload 3.94.2, Next.js 16.4.6, SQLite, Node 22.22.2, Chrome, `next dev`.
-- Live: button, bar and flagged list against a local stub and against the real API; no login, a user without update access, a cross-origin request and GET are refused; the saved row is unchanged after a check.
+- Live against a local stub and the real API; refused without login, without update access, cross-origin and GET; the saved row is unchanged.
 - `node --test` (9 tests, HTTP stubbed).
 - Not run: production build, other Payload versions. Read-only users see the box and their request is refused. No marks inside the Lexical editor (list only).
+
+## Privacy
 
 Editor text is sent to api.assetfeed.com with your key. The key stays on the server and the plugin stores nothing.

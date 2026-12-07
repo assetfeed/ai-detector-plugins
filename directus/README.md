@@ -20,14 +20,16 @@ npm install https://github.com/assetfeed/ai-detector-plugins/releases/download/v
 
 - The route is `POST /ai-detector/check`. No sign-in gives 401, other methods get no route.
 - The user needs update permission on that item (checked with Directus's permissions service).
-- Cookie sessions are `HttpOnly` and `SameSite=Lax` by default, and the route also refuses a request whose `Origin` is not `PUBLIC_URL`. Bearer tokens are not sent by browsers on their own.
-- The key stays on the server. Upstream errors are mapped to fixed messages. Redirects are not followed; the timeout is 60 s.
+- Cookie sessions are `HttpOnly` and `SameSite=Lax` by default, and the route also refuses a request whose `Origin` is not `PUBLIC_URL`.
+- The key stays on the server.
 
 ## Tested
 
 - Directus 12.5.1, SQLite, Node 22, Chrome: live check with a local stub and with the real API (1 check), as an editor, a read-only user, bearer and cookie sessions.
 - `node --test` (12 tests, no network).
-- Not run: Directus 11, other databases, a saved-but-unsaved (new) item (the bar asks to save the item first), Docker installs.
+- Not run: Directus 11, other databases, a new unsaved item (the bar asks to save first), Docker installs.
+
+## Privacy
 
 Editor text is sent to api.assetfeed.com with your key. The key stays on the server and the plugin stores nothing.
 
