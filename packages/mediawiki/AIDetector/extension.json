@@ -12,12 +12,14 @@
 	"manifest_version": 2,
 	"AvailableRights": [ "aidetector-use" ],
 	"GroupPermissions": {
-		"user": {
+		"autoconfirmed": {
 			"aidetector-use": true
 		}
 	},
 	"RateLimits": {
 		"aidetector": {
+			"ip": [ 5, 60 ],
+			"subnet": [ 10, 60 ],
 			"user": [ 10, 60 ],
 			"newbie": [ 3, 60 ]
 		}

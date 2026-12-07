@@ -21,8 +21,8 @@ $wgAIDetectorApiKey = 'your key from assetfeed.com/api-keys';
 
 - `$wgAIDetectorApiKey`: the key; read on the server only.
 - `$wgAIDetectorEndpoint`: https address (plain http only for localhost, for tests).
-- Right `aidetector-use`: granted to `user` by default. `action=aidetector` also needs a named, logged-in user, a CSRF token, POST, and edit rights on the page.
-- Rate limit: 10 checks a minute per user (3 for new accounts) by default; change it with `$wgRateLimits['aidetector']`.
+- Right `aidetector-use`: granted to `autoconfirmed` users by default (not to every new account). `action=aidetector` also needs a named, logged-in user, a CSRF token, POST, and edit rights on the page.
+- Rate limit: 10 checks a minute per user (3 for new accounts, 5 per IP, 10 per subnet) by default; change it with `$wgRateLimits['aidetector']`.
 
 ## Tested
 

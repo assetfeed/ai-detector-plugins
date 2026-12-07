@@ -74,3 +74,11 @@ test('init puts the bar before the textarea once, and a check leaves the textare
     assert.equal(doc.querySelector('textarea').value, 'from textarea')
     detector.destroy()
 })
+
+test('extension.json grants the right to autoconfirmed only and limits user, newbie, ip and subnet', async () => {
+    const { readFileSync } = await import('node:fs')
+    const ext = JSON.parse(readFileSync(new URL('../AIDetector/extension.json', import.meta.url), 'utf8'))
+
+    assert.deepEqual(ext.GroupPermissions, { autoconfirmed: { 'aidetector-use': true } })
+    assert.deepEqual(ext.RateLimits.aidetector, { ip: [5, 60], subnet: [10, 60], user: [10, 60], newbie: [3, 60] })
+})
