@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseHTML } from 'linkedom'
-import { findEditor, init, makeRequest, markdownBlocks } from '../src/index.js'
+import { findEditor, init, makeRequest, markdownBlocks, taskUrl } from '../src/index.js'
 
 test('markdownBlocks reads prose lines and leaves code, rules and markup out', () => {
     const md = [
@@ -71,6 +71,7 @@ test('init adds the bar under the field once; the check posts the editor text wi
     await detector.check()
 
     assert.equal(seen.length, 1)
+    assert.equal(seen[0][0], '/admin/plugins/ai-detector', 'posted to the plugins view, not the page (Flex blacklists the pages view)')
     assert.equal(seen[0][1].method, 'POST')
     assert.equal(seen[0][1].body.get('task'), 'aidetector')
     assert.equal(seen[0][1].body.get('admin-nonce'), 'n0nce')
@@ -92,4 +93,8 @@ test('makeRequest returns the data object, turns an error answer into a Detector
 
     const offline = async () => { throw new Error('offline') }
     await assert.rejects(makeRequest({ url: '/x', nonce: 'n', fetchFn: offline })({ text: 'a' }), (e) => e.status === 0)
+})
+
+test('taskUrl follows the admin base', () => {
+    assert.equal(taskUrl('/site/admin'), '/site/admin/plugins/ai-detector')
 })

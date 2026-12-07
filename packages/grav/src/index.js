@@ -80,7 +80,7 @@ export function findEditor(doc) {
     return textarea ? { textarea, field, cm: field?.querySelector('.CodeMirror')?.CodeMirror ?? null } : null
 }
 
-/** The check as a POST of the admin's form fields to the page's own URL. Resolves with the API's data object. */
+/** The check as a POST of the admin's form fields to the plugin's task URL. Resolves with the API's data object. */
 export function makeRequest({ url, nonce, fetchFn = fetch }) {
     return async ({ text }) => {
         let response
@@ -105,6 +105,13 @@ export function makeRequest({ url, nonce, fetchFn = fetch }) {
         return body.data
     }
 }
+
+/**
+ * Where the task is posted. Not the page's own URL: with Flex Objects (shipped with Grav + Admin) the "pages" view is
+ * blacklisted for Admin's task controller, so onAdminTaskExecute never fires there and the answer is an empty "null".
+ * The plugins view is not claimed by Flex, and the route's own checks do not depend on the view.
+ */
+export const taskUrl = (base = globalThis.GravAdmin?.config?.base_url_relative ?? '/admin') => `${base}/plugins/ai-detector`
 
 export function init(doc, { fetchFn = fetch, nonce = globalThis.GravAdmin?.config?.admin_nonce ?? '' } = {}) {
     const editor = findEditor(doc)
@@ -148,7 +155,7 @@ export function init(doc, { fetchFn = fetch, nonce = globalThis.GravAdmin?.confi
 
     const detector = createController({
         source: 'grav-ai-detector',
-        options: { request: makeRequest({ url: (doc.location?.href ?? '').split('#')[0], nonce, fetchFn }) },
+        options: { request: makeRequest({ url: taskUrl(), nonce, fetchFn }) },
         root: () => root,
         // The copy is shown from the first check on; before that the editor's text is only read when the button is pressed.
         blocks: () => {
