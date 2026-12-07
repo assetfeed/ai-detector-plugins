@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "djangocms-ai-detector"
+version = "0.1.0"
+description = "Check django CMS page text for passages that read as AI-written from the editing toolbar, with the AssetFeed AI content detector (English only)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["django-cms>=4.1", "requests>=2.28"]
+
+[project.urls]
+Homepage = "https://github.com/assetfeed/ai-detector-plugins/tree/main/django-cms"
+
+[tool.setuptools.packages.find]
+include = ["djangocms_ai_detector*"]
+
+[tool.setuptools.package-data]
+djangocms_ai_detector = ["templates/**/*.html"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]

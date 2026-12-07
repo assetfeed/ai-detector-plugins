@@ -1,0 +1,50 @@
+{
+  "name": "@assetfeed/jodit-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector plugin for Jodit. Marks likely AI-written passages beside the text and leaves the content untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./ai-detector.min.js": "./dist/ai-detector.min.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "jodit",
+    "jodit-plugin",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection",
+    "wysiwyg",
+    "rich-text-editor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/jodit"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/jodit#readme",
+  "peerDependencies": {
+    "jodit": ">=4"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --outfile=dist/index.js && esbuild src/global.js --bundle --format=iife --outfile=dist/ai-detector.js && esbuild src/global.js --bundle --format=iife --minify --outfile=dist/ai-detector.min.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*",
+    "jodit": "^4.0.0",
+    "jsdom": "^25.0.0"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}

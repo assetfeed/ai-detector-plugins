@@ -1,0 +1,53 @@
+{
+  "name": "@assetfeed/prosemirror-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector plugin for ProseMirror. Marks likely AI-written passages beside the text and leaves the document untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./global.min.js": "./dist/aidetector.min.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "prosemirror",
+    "prosemirror-plugin",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection",
+    "wysiwyg",
+    "rich-text-editor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/prosemirror"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/prosemirror#readme",
+  "peerDependencies": {
+    "prosemirror-state": "^1.0.0"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --external:prosemirror-state --outfile=dist/index.js && esbuild src/global.js --bundle --format=iife --outfile=dist/aidetector.js && esbuild src/global.js --bundle --format=iife --minify --outfile=dist/aidetector.min.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*",
+    "jsdom": "^25.0.1",
+    "prosemirror-model": "^1.25.0",
+    "prosemirror-schema-basic": "^1.2.4",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-view": "^1.38.0"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}

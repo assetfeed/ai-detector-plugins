@@ -1,0 +1,20 @@
+{
+  "name": "@assetfeed/grav-ai-detector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI detector plugin for Grav Admin: a Check for AI button under the Markdown editor, with the API key kept on the server. Installed by copying a folder, not published.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/grav"
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --format=iife --outfile=ai-detector/js/aidetector.js",
+    "test": "node --test test/*.test.js && php test/plugin.test.php"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*"
+  }
+}

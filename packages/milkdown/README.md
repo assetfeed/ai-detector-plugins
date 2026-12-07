@@ -15,7 +15,7 @@ Tested against Milkdown 7.23.1 (`@milkdown/kit`) in jsdom with the real editor. 
 ## Install
 
 ```sh
-curl -o ai-detector.js https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@main/packages/milkdown/dist/index.js
+curl -o ai-detector.js https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/milkdown/dist/index.js
 ```
 
 The command above downloads the built file, `packages/milkdown/dist/index.js` in this repository, from [jsDelivr](https://www.jsdelivr.com). Keep it in your project and import it from there. It imports the editor by its package name, so your bundler uses the copy you already have. The examples below call the file `./ai-detector.js`.

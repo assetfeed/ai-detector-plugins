@@ -1,0 +1,69 @@
+{
+  "name": "@assetfeed/plate-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector plugin for Plate (and plain Slate). Marks likely AI-written passages beside the text and leaves the document untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./slate": {
+      "import": "./dist/slate.js",
+      "default": "./dist/slate.js"
+    }
+  },
+  "files": [
+    "dist",
+    "registry"
+  ],
+  "keywords": [
+    "plate",
+    "platejs",
+    "plate-plugin",
+    "slate",
+    "slate-react",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection",
+    "wysiwyg",
+    "rich-text-editor"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/plate"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/plate#readme",
+  "peerDependencies": {
+    "platejs": ">=52.0.0",
+    "react": ">=18.0.0",
+    "slate-react": ">=0.100.0"
+  },
+  "peerDependenciesMeta": {
+    "platejs": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --external:platejs --external:platejs/react --external:slate-react --external:react --outfile=dist/index.js && esbuild src/slate.js --bundle --format=esm --external:slate-react --outfile=dist/slate.js && node scripts/build-registry.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*",
+    "jsdom": "^25.0.1",
+    "platejs": "^53.5.8",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "slate": "0.147.7",
+    "slate-dom": "^0.147.0",
+    "slate-react": "^0.147.0"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}

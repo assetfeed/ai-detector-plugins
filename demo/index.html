@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI detector demo for TinyMCE, HugeRTE, Tiptap, Editor.js, CKEditor 5 and Portable Text</title>
+<title>AI detector demo for TinyMCE, HugeRTE, Tiptap, Editor.js, CKEditor 5, Portable Text, Quill, Trix, Froala, Jodit, Summernote, SunEditor, EasyMDE and ProseMirror</title>
 <style>
   body { margin: 0; padding: 24px 16px 48px; background: #f6f7f8; color: #111827; font: 15px/1.5 ui-sans-serif, system-ui, sans-serif; }
   main { max-width: 860px; margin: 0 auto; }
@@ -19,20 +19,50 @@
   #ckeditor-editor .ck-editor__editable { min-height: 360px; }
   #portabletext-editor [data-slate-editor] { min-height: 360px; padding: 16px 20px 16px 28px; border: 1px solid #d1d5db; border-radius: 6px 6px 0 0; background: #fff; outline: none; }
   #portabletext-editor [data-pt-block] { margin: 0 0 12px; }
+  .box { border: 1px solid #d1d5db; border-radius: 6px 6px 0 0; background: #fff; }
+  #quill-editor { min-height: 360px; }
+  #prosemirror-editor .ProseMirror { min-height: 360px; padding: 16px 20px 16px 28px; outline: none; border: 1px solid #d1d5db; border-radius: 6px 6px 0 0; background: #fff; }
+  #prosemirror-editor .ProseMirror p { margin: 0 0 12px; }
+  trix-editor { min-height: 360px; background: #fff; }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/trix@2.1.19/dist/trix.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/froala-editor@4.7.1/css/froala_editor.pkgd.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jodit@4.21.2/es2021/jodit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suneditor@2.47.12/dist/css/suneditor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css">
 <script src="https://cdn.jsdelivr.net/npm/tinymce@8.10.2/tinymce.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hugerte@1.0.15/hugerte.min.js"></script>
 <script src="../packages/tinymce/dist/aidetector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.31.7/dist/editorjs.umd.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.css">
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="../packages/quill/dist/ai-detector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/trix@2.1.19/dist/trix.umd.min.js"></script>
+<script src="../packages/trix/dist/ai-detector.js"></script>
+<script>window.AfTrix = window.AssetFeedAiDetector</script>
+<script src="https://cdn.jsdelivr.net/npm/froala-editor@4.7.1/js/froala_editor.pkgd.min.js"></script>
+<script src="../packages/froala/dist/ai-detector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jodit@4.21.2/es2021/jodit.min.js"></script>
+<script src="../packages/jodit/dist/ai-detector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.8.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.js"></script>
+<script src="../packages/summernote/dist/ai-detector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/suneditor@2.47.12/dist/suneditor.min.js"></script>
+<script src="../packages/suneditor/dist/ai-detector.js"></script>
+<script>window.AfSun = window.AssetFeedAiDetector</script>
+<script src="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.js"></script>
+<script src="../packages/easymde/dist/ai-detector.js"></script>
+<script>window.AfMde = window.AssetFeedAiDetector</script>
 <script type="importmap">
-{ "imports": { "@tiptap/core": "https://esm.sh/@tiptap/core@3.35.1", "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.35.1", "ckeditor5": "https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.js", "react": "https://esm.sh/react@19.3.1", "react/compiler-runtime": "https://esm.sh/react@19.3.1/compiler-runtime", "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime", "react-dom": "https://esm.sh/react-dom@19.3.1?external=react", "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?external=react", "@portabletext/editor": "https://esm.sh/@portabletext/editor@8.2.17?external=react", "@portabletext/editor/plugins": "https://esm.sh/@portabletext/editor@8.2.17/plugins?external=react" } }
+{ "imports": { "@tiptap/core": "https://esm.sh/@tiptap/core@3.35.1", "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.35.1", "ckeditor5": "https://cdn.jsdelivr.net/npm/ckeditor5@49.1.0/dist/browser/ckeditor5.js", "react": "https://esm.sh/react@19.3.1", "react/compiler-runtime": "https://esm.sh/react@19.3.1/compiler-runtime", "react/jsx-runtime": "https://esm.sh/react@19.3.1/jsx-runtime", "react-dom": "https://esm.sh/react-dom@19.3.1?external=react", "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?external=react", "@portabletext/editor": "https://esm.sh/@portabletext/editor@8.2.17?external=react", "@portabletext/editor/plugins": "https://esm.sh/@portabletext/editor@8.2.17/plugins?external=react", "prosemirror-model": "https://esm.sh/prosemirror-model@1.25.13", "prosemirror-transform": "https://esm.sh/prosemirror-transform@1.10.4?external=prosemirror-model", "prosemirror-state": "https://esm.sh/prosemirror-state@1.4.4?external=prosemirror-model,prosemirror-transform,prosemirror-view", "prosemirror-view": "https://esm.sh/prosemirror-view@1.44.0?external=prosemirror-model,prosemirror-transform,prosemirror-state", "prosemirror-schema-basic": "https://esm.sh/prosemirror-schema-basic@1.2.5?external=prosemirror-model" } }
 </script>
 </head>
 <body>
 <main>
   <h1>AI detector plugin demo</h1>
-  <p class="lead">Press Check for AI writing in the bar under any editor below. TinyMCE and HugeRTE also have the check on the toolbar. The page replays a recorded answer from the AssetFeed detector for the sample text, so it works without an API key. Edited text needs a real key.</p>
+  <p class="lead">Press Check for AI writing in the bar under any editor below. TinyMCE, HugeRTE, Froala, Jodit, Summernote, SunEditor, EasyMDE and Trix also have the check on the toolbar or in a button. The page replays a recorded answer from the AssetFeed detector for the sample text, so it works without an API key. Edited text needs a real key.</p>
   <p class="lead">Sample text: the opening of <i>Three Men in a Boat</i> by Jerome K. Jerome (1889, public domain), followed by three paragraphs written by an AI model.</p>
   <p class="lead">To check your own text, connect one of the plugins to an AssetFeed account. Free accounts include 100 credits per month, and a check costs 1 credit per 100 words (<a href="https://assetfeed.com/models?utm_source=ai-detector-plugins&amp;utm_medium=demo">current rates</a>). <a href="https://assetfeed.com/api-keys?utm_source=ai-detector-plugins&amp;utm_medium=demo">Get an API key</a> or <a href="https://assetfeed.com/pricing?utm_source=ai-detector-plugins&amp;utm_medium=demo">see plans</a>. Without a key, paste the text into <a href="https://assetfeed.com/ai-content-detector?utm_source=ai-detector-plugins&amp;utm_medium=demo">our detector page</a>, free while in beta.</p>
 
@@ -54,6 +84,38 @@
   <h2>Portable Text (Sanity)</h2>
   <p class="lead">The editor of a Sanity Studio field, @portabletext/editor 8, with the Studio plugin's input around it. The page has no Studio or Sanity project behind it.</p>
   <div id="portabletext-editor"></div>
+
+  <h2>Quill 2</h2>
+  <p class="lead">The Quill module, on the snow theme. The check is the button in the bar under the editor.</p>
+  <div id="quill-editor"></div>
+
+  <h2>Trix</h2>
+  <p class="lead">The detector for a Trix editor, as used in Rails ActionText.</p>
+  <trix-editor id="trix-editor"></trix-editor>
+
+  <h2>Froala Editor 4</h2>
+  <p class="lead">The Froala plugin, with its AI toolbar button. Froala shows its own unlicensed banner.</p>
+  <textarea id="froala-editor"></textarea>
+
+  <h2>Jodit 4</h2>
+  <p class="lead">The Jodit plugin, with its toolbar button.</p>
+  <textarea id="jodit-editor"></textarea>
+
+  <h2>Summernote 0.9</h2>
+  <p class="lead">The Summernote plugin (lite build), with its toolbar button.</p>
+  <textarea id="summernote-editor"></textarea>
+
+  <h2>SunEditor 2</h2>
+  <p class="lead">The SunEditor plugin. SunEditor adds a plugin on the first press of its button, so the bar appears then.</p>
+  <textarea id="suneditor-editor"></textarea>
+
+  <h2>EasyMDE 2</h2>
+  <p class="lead">The EasyMDE plugin on the Markdown editor, with its toolbar button.</p>
+  <textarea id="easymde-editor"></textarea>
+
+  <h2>ProseMirror</h2>
+  <p class="lead">The plugin for a bare ProseMirror editor, with the basic schema.</p>
+  <div id="prosemirror-editor"></div>
 </main>
 <script>
   const recorded = fetch('sample.txt').then((r) => r.text())
@@ -158,6 +220,48 @@
   }
 
   createRoot(document.querySelector('#portabletext-editor')).render(h(Field))
+</script>
+<script>
+  const plainHtml = (text) => text.trim().split('\n').map((l) => `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('')
+  sample.then((text) => {
+    const html = plainHtml(text)
+    const q = new Quill('#quill-editor', { theme: 'snow', modules: { aiDetector: { request: replay } } })
+    q.clipboard.dangerouslyPasteHTML(html)
+    window.quillEditor = q
+
+    const trix = document.querySelector('#trix-editor')
+    if (trix.editor) trix.editor.loadHTML(html)
+    else trix.addEventListener('trix-initialize', () => trix.editor.loadHTML(html), { once: true })
+    window.trixDetector = window.AfTrix.autoAttach({ request: replay })
+
+    window.froalaEditor = new FroalaEditor('#froala-editor', { toolbarButtons: ['bold', 'italic', 'aiDetector'], aiDetectorRequest: replay, height: 420, events: { initialized() { this.html.set(html) } } })
+
+    window.joditEditor = Jodit.make('#jodit-editor', { buttons: ['bold', 'italic', '|', 'aiDetector'], height: 420, aiDetector: { request: replay } })
+    window.joditEditor.value = html
+
+    $('#summernote-editor').summernote({ toolbar: [['style', ['bold', 'italic']], ['misc', ['aiDetector']]], height: 420, aiDetector: { request: replay } }).summernote('code', html)
+
+    window.sunEditor = SUNEDITOR.create('suneditor-editor', { plugins: [window.AfSun.plugin({ request: replay })], buttonList: [['bold', 'italic', 'aiDetector']], width: '100%', height: '420px' })
+    window.sunEditor.setContents(html)
+
+    const { attach, button } = window.AfMde
+    window.easymde = new EasyMDE({ element: document.getElementById('easymde-editor'), toolbar: ['bold', 'italic', '|', button()], initialValue: text.trim().split('\n').join('\n\n') })
+    attach(window.easymde, { request: replay })
+  })
+</script>
+<script type="module">
+  import { EditorState } from 'prosemirror-state'
+  import { EditorView } from 'prosemirror-view'
+  import { DOMParser } from 'prosemirror-model'
+  import { schema } from 'prosemirror-schema-basic'
+  import { aiDetector } from '../packages/prosemirror/dist/index.js'
+
+  const text = await sample
+  const holder = document.createElement('div')
+  holder.innerHTML = text.trim().split('\n').map((l) => `<p>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('')
+  window.prosemirrorView = new EditorView(document.querySelector('#prosemirror-editor'), {
+    state: EditorState.create({ doc: DOMParser.fromSchema(schema).parse(holder), plugins: [aiDetector({ request: replay })] }),
+  })
 </script>
 </body>
 </html>
