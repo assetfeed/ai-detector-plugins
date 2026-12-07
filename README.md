@@ -40,6 +40,7 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
 | Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Grav 1.7.53 with Admin 1.10.65, run on a local site in Chrome, once against the live API |
 | django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
+| Strapi | [plugin](strapi/README.md) (tgz from the release) | Strapi 5.65.0 on SQLite, run on a local site in Chrome with a stub and once against the live API |
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
 
@@ -54,6 +55,8 @@ For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/READM
 For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.1 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.1) and unpack it into `user/plugins`. The API key stays on the Grav server.
 
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
+
+For Strapi there is a plugin in [`strapi`](strapi/README.md): a side panel in the Content Manager edit view that checks the text as typed and lists the flagged passages. Install it from the release tarball with npm; it is not on npm. The API key stays on the Strapi server.
 
 The script-tag builds load from jsDelivr straight from this repository, pinned to a release tag, for example `https://cdn.jsdelivr.net/gh/assetfeed/ai-detector-plugins@v0.2.0/packages/quill/dist/ai-detector.min.js`.
 
