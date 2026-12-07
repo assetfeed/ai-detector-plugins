@@ -38,8 +38,8 @@ The marks are drawn in a separate layer beside the text. They never reach the sa
 | SunEditor | [`@assetfeed/suneditor-ai-detector`](packages/suneditor/README.md) (script tag, not on npm) | SunEditor 2.47.12, also in Chrome on the demo page |
 | EasyMDE | [`@assetfeed/easymde-ai-detector`](packages/easymde/README.md) (script tag, not on npm) | EasyMDE 2.21.0, also in Chrome on the demo page |
 | Joomla | [system plugin](packages/joomla/README.md) (zip from the release) | Not run in a live Joomla instance; written against the Joomla 5.4 source |
-| Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Not run in a live Grav instance; written against the Grav 1.7.53 and Admin 1.10.65 source |
-| django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client, not in a browser |
+| Grav | [plugin](packages/grav/README.md) (zip from the release, copy into `user/plugins`) | Grav 1.7.53 with Admin 1.10.65, run on a local site in Chrome, once against the live API |
+| django CMS | [Python package](django-cms/README.md) (pip from this repository) | django CMS 5.1.3 with djangocms-text 1.1.0, in the Django test client and on a local site in Chrome, once against the live API |
 
 For WordPress there is a plugin in [`packages/wordpress`](packages/wordpress/README.md): a sidebar and an options-menu entry in the block editor, and a box in the Classic Editor. It is not on npm; build the zip from source. The API key stays on the WordPress server.
 
@@ -51,7 +51,7 @@ For Decap CMS there is a preview template in [`packages/decap`](packages/decap/R
 
 For Joomla there is a system plugin in [`packages/joomla`](packages/joomla/README.md): it adds the check to the TinyMCE editor in the article form. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and install it under System → Install → Extensions. The API key stays on the Joomla server. It was written against the Joomla 5.4 source and has not been run in a live Joomla instance.
 
-For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and unpack it into `user/plugins`. The API key stays on the Grav server. It was written against the Grav 1.7.53 and Admin 1.10.65 source and has not been run in a live Grav instance.
+For Grav there is a plugin in [`packages/grav`](packages/grav/README.md): a bar under the Markdown editor of a page in Grav Admin that checks the page text. Download the zip from the [v0.2.0 release](https://github.com/assetfeed/ai-detector-plugins/releases/tag/v0.2.0) and unpack it into `user/plugins`. The API key stays on the Grav server.
 
 For django CMS there is a Python package in [`django-cms`](django-cms/README.md): a toolbar button for staff that checks the page and lists the flagged passages. Install it from this repository with pip, `pip install "git+https://github.com/assetfeed/ai-detector-plugins#subdirectory=django-cms"`; it is not on PyPI. The API key stays on the Django server.
 
