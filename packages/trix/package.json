@@ -1,0 +1,48 @@
+{
+  "name": "@assetfeed/trix-ai-detector",
+  "version": "0.1.0",
+  "description": "AI detector for Trix and Rails ActionText. Marks likely AI-written passages beside the text and leaves the content untouched.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/ai-detector.js",
+  "module": "dist/ai-detector.esm.js",
+  "exports": {
+    ".": {
+      "import": "./dist/ai-detector.esm.js",
+      "default": "./dist/ai-detector.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "trix",
+    "actiontext",
+    "rails",
+    "ai-detector",
+    "ai-content-detector",
+    "ai-text-detector",
+    "ai-detection"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/assetfeed/ai-detector-plugins.git",
+    "directory": "packages/trix"
+  },
+  "homepage": "https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/trix#readme",
+  "peerDependencies": {
+    "trix": ">=2"
+  },
+  "scripts": {
+    "build": "esbuild src/global.js --bundle --format=iife --outfile=dist/ai-detector.js && esbuild src/global.js --bundle --format=iife --minify --outfile=dist/ai-detector.min.js && esbuild src/index.js --bundle --format=esm --outfile=dist/ai-detector.esm.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@assetfeed/ai-detector-core": "*",
+    "jsdom": "^25.0.0",
+    "trix": "^2.1.0"
+  },
+  "bugs": {
+    "url": "https://github.com/assetfeed/ai-detector-plugins/issues"
+  }
+}
