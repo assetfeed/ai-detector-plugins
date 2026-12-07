@@ -15,7 +15,7 @@ final class AiDetectorClient
     public const MAX_CHARS = 200000;
 
     /** Joomla's default User-Agent names the Joomla version; ours names only the plugin, never the site. */
-    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Joomla/0.1.0';
+    public const USER_AGENT = 'AI-Detector-by-AssetFeed-Joomla/0.1.1';
 
     /**
      * @param callable(string, array<string,string>, string): array{0:int,1:string} $send  (url, headers, JSON body) => [HTTP status, body]; status 0 when the API was not reached

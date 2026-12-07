@@ -4,8 +4,10 @@ namespace AssetFeed\Plugin\System\AssetFeedAiDetector\Extension;
 
 use AssetFeed\Plugin\System\AssetFeedAiDetector\AiDetectorClient;
 use AssetFeed\Plugin\System\AssetFeedAiDetector\Bridge;
+use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Event\Application\BeforeCompileHeadEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
@@ -49,7 +51,7 @@ final class AssetFeedAiDetector extends CMSPlugin implements SubscriberInterface
 
         $document->addScriptOptions('plg_editor_tinymce', Bridge::withDetector(
             $options,
-            Uri::root(true) . '/media/plg_system_assetfeedaidetector/js/aidetector.min.js?v=0.1.0',
+            Uri::root(true) . '/media/plg_system_assetfeedaidetector/js/aidetector.min.js?v=0.1.1',
             // Uri::base(): the administrator has its own session, so the request has to go to its own index.php.
             Uri::base(true) . '/index.php?option=com_ajax&group=system&plugin=assetfeedaidetector&format=raw&' . Session::getFormToken() . '=1'
         ));
@@ -83,13 +85,27 @@ final class AssetFeedAiDetector extends CMSPlugin implements SubscriberInterface
                     return [$response->getStatusCode(), (string) $response->getBody()];
                 },
                 trim((string) $this->params->get('endpoint', '')) ?: AiDetectorClient::ENDPOINT
-            )
+            ),
+            fn (): bool => $this->throttled()
         );
 
         $app->setHeader('status', (string) $status, true);
         $app->setHeader('Cache-Control', 'no-store', true);
         $app->getDocument()->setMimeEncoding('application/json');
         $event->addResult(json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /** 10 checks per user per minute, counted in the Joomla cache (forced on for this group, whatever the global cache setting). */
+    private function throttled(): bool
+    {
+        $cache = Factory::getContainer()->get(CacheControllerFactoryInterface::class)
+            ->createCacheController('output', ['defaultgroup' => 'plg_system_assetfeedaidetector', 'caching' => true, 'lifetime' => 1]);
+        $id = 'user' . (int) $this->getApplication()->getIdentity()->id;
+
+        [$limited, $times] = Bridge::throttle($cache->get($id), time());
+        $cache->store($times, $id);
+
+        return $limited;
     }
 
     /** Checks spend the site's credits, so the same right as editing an article. */

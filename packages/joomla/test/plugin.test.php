@@ -36,7 +36,7 @@ $check('success status', $status, 200);
 $check('success data passes through', $body['data']['verdict'], 'UNSURE');
 $check('url', $calls[0][0], 'https://api.assetfeed.com/api/v1/ai-detector/checks');
 $check('key header', $calls[0][1]['X-Api-Token'], 'k123');
-$check('own user agent, no site url', $calls[0][1]['User-Agent'], 'AI-Detector-by-AssetFeed-Joomla/0.1.0');
+$check('own user agent, no site url', $calls[0][1]['User-Agent'], 'AI-Detector-by-AssetFeed-Joomla/0.1.1');
 $check('body is the trimmed text', json_decode($calls[0][2], true), ['text' => "Hello\nworld"]);
 
 $calls = [];
@@ -71,6 +71,15 @@ $check('local endpoint is used', [$status, $calls[0][0]], [200, 'http://127.0.0.
 $calls = [];
 $c = new AiDetectorClient('k', $stub(200, $ok));
 $json = '{"text":"some words here"}';
+$check('gate: limited answers 429 and sends nothing', [Bridge::handle('POST', true, true, $json, $c, fn () => true)[0], count($calls)], [429, 0]);
+$t = [];
+$res = [];
+for ($i = 0; $i < 11; $i++) {
+    [$l, $t] = Bridge::throttle($t, 1000);
+    $res[] = $l;
+}
+$check('throttle: 10 pass, the 11th is limited', [count(array_filter($res)), $res[10]], [1, true]);
+$check('throttle: free again after a minute, bad store is empty', [Bridge::throttle($t, 1061)[0], Bridge::throttle('x', 5)[0]], [false, false]);
 $check('gate: GET', Bridge::handle('GET', true, true, $json, $c)[0], 405);
 $check('gate: user cannot edit', Bridge::handle('POST', false, true, $json, $c)[0], 403);
 $check('gate: bad token', Bridge::handle('POST', true, false, $json, $c)[0], 403);
