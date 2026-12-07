@@ -6,7 +6,7 @@ A Jodit plugin that checks a document for AI-written text. Press the **Check for
 - a tint behind the passages the detector is most sure about;
 - a card with the verdict, word count and score when you hover a passage.
 
-The bar in the editor box, under the editing area, shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks. It also counts hidden characters and look-alike letters in the text; that scan runs in the browser, sends nothing and costs no credits.
+The bar under the editor box shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks. It also counts hidden characters and look-alike letters in the text; that scan runs in the browser, sends nothing and costs no credits.
 
 The marks live in a separate layer next to the editing area, not in it. `editor.value`, `getEditorValue()` and the undo history never see them, so what is saved is exactly what was typed. When the text changes after a check, the marks go and the bar asks for a recheck.
 

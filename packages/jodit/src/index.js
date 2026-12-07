@@ -27,7 +27,8 @@ export function plugin(editor) {
             options: editor.o.aiDetector ?? {},
             root: () => editor.editor,
             blocks: () => collectBlocks(editor.editor),
-            placeBar: (bar) => editor.workplace.after(bar),
+            // Inside the box the bar lands in a flex row or over a fixed-height workplace; under the box it always sits right.
+            placeBar: (bar) => editor.container.after(bar),
         })
         editor.aiDetector = detector
         // An answer is for the text it was given: the first edit after it drops the marks.

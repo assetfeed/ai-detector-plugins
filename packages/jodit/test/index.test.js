@@ -55,7 +55,7 @@ test('the plugin starts with the editor, adds the toolbar button, and puts the b
 
     assert.ok(d)
     assert.ok(editor.container.querySelector('[aria-label="Check for AI writing"], .jodit-icon_ai-detector'))
-    assert.ok(editor.workplace.nextElementSibling?.querySelector('button'))
+    assert.ok(editor.container.nextElementSibling?.querySelector('button'))
 })
 
 test('a check posts one line per block with the key; marks stay out of the HTML and the history', async () => {
