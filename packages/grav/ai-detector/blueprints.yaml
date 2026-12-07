@@ -1,0 +1,40 @@
+name: AI Detector
+slug: ai-detector
+type: plugin
+version: 0.1.0
+description: Adds a Check for AI button and a bar under the Markdown editor of a page in Admin. The text goes to the AssetFeed AI content detector only when you press the button.
+icon: search
+author:
+  name: AssetFeed
+  email: support@assetfeed.com
+  url: https://assetfeed.com
+homepage: https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/grav
+bugs: https://github.com/assetfeed/ai-detector-plugins/issues
+docs: https://github.com/assetfeed/ai-detector-plugins/tree/main/packages/grav#readme
+license: MIT
+compatibility:
+  grav: ['1.7']
+
+dependencies:
+  - { name: grav, version: '>=1.7.0' }
+  - { name: admin, version: '>=1.10.0' }
+
+form:
+  validation: loose
+  fields:
+    enabled:
+      type: toggle
+      label: PLUGIN_ADMIN.PLUGIN_STATUS
+      highlight: 1
+      default: 1
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
+
+    api_key:
+      type: password
+      label: AssetFeed API key
+      help: Create a key at assetfeed.com/api-keys. It stays on the server and is sent in the X-Api-Token header. Checks spend credits on your AssetFeed account.
+      autocomplete: new-password
