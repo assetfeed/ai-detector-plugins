@@ -9,7 +9,12 @@ The check only reads the page. It never changes plugins, the draft or the versio
 
 ## Tested
 
-Run against django CMS 5.1.3 with djangocms-text 1.1.0 on Python 3.15 with Django 6.1, on SQLite, in the Django test client (not in a browser), with the HTTP call mocked (`pytest`, 17 tests). No call with a real API key was made in these checks. The toolbar button was checked as present in the edit-mode page HTML; how it looks and opens in a browser was not checked. The package declares `django-cms>=4.1`; django CMS 4.x and other versions have not been run.
+Run against django CMS 5.1.3 with djangocms-text 1.1.0, djangocms-versioning 2.8.0 and Django 6.1.4 on SQLite, with the integration installed from the `v0.2.0` tag as described below. Two kinds of checks:
+
+- `pytest` (17 tests) in the Django test client, with the HTTP call mocked.
+- A live run in headless Google Chrome (Playwright) against a project made with the `djangocms` quickstart, as a staff user with change rights on the page: the **Check for AI writing** button shows in the edit toolbar and opens the window; **Run check** shows the share, the verdict and the flagged passage with its score; the page content, the draft and the version history were identical before and after; the API key appeared in no page, script or response the browser received; the endpoint answered anonymous users and a staff user without change rights with 403, a POST without a CSRF token with 403, and a GET only shows the window without calling the API. With an invalid key the window shows "AssetFeed rejected the API key (401)". The Chrome console showed no errors from the plugin.
+
+The live run used one page of 157 words and a few checks against the AssetFeed API. The live result for that sample was only checked for being displayed, not for accuracy. The package declares `django-cms>=4.1`; django CMS 4.x, other browsers, other databases and non-English or multi-language pages have not been run.
 
 ## Install
 
