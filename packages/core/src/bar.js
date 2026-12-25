@@ -7,49 +7,52 @@
 // Every rule starts with a scope: TinyMCE's skin resets its own elements (.tox :not(svg)) and would win over plain classes, so
 // the TinyMCE plugin passes '.tox'. Other editors pass their own root class or nothing.
 const CSS = `
-.tox .aid-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-top: 1px solid rgb(0 0 0 / .08);
-  font: 13px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #111827; background: transparent; }
-.tox .aid-bar.is-dark { color: #eceef1; border-top-color: rgb(255 255 255 / .1); }
-.tox .aid-badge { --fg: #85888c; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px;
-  background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); font-weight: 500; white-space: nowrap; }
-.tox .aid-bar.is-dark .aid-badge { background: rgb(255 255 255 / .06); box-shadow: none; }
-.tox .aid-badge--high, .tox .aid-badge--mid { --fg: oklch(64.6% 0.222 41.116); }
-.tox .aid-badge--low { --fg: oklch(62.7% 0.194 149.214); }
-.tox .aid-bar.is-dark .aid-badge--high, .tox .aid-bar.is-dark .aid-badge--mid { --fg: oklch(75% 0.183 55.934); }
-.tox .aid-bar.is-dark .aid-badge--low { --fg: oklch(79.2% 0.209 151.711); }
-.tox .aid-badge--high .aid-badge__label { color: oklch(55.3% 0.195 38.402); }
-.tox .aid-bar.is-dark .aid-badge--high .aid-badge__label { color: oklch(75% 0.183 55.934); }
+.tox .aid-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-top: 1px solid rgb(0 0 0 / .06);
+  font: 12.5px/1.2 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #374151; background: transparent; }
+.tox .aid-bar.is-dark { color: #d1d5db; border-top-color: rgb(255 255 255 / .08); }
+.tox .aid-badge { --fg: #6b7280; --bg: rgb(0 0 0 / .04); display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px;
+  border-radius: 999px; background: var(--bg); font-weight: 500; white-space: nowrap; transition: background-color .2s ease; }
+.tox .aid-bar.is-dark .aid-badge { --fg: #9ca3af; --bg: rgb(255 255 255 / .06); }
+.tox .aid-badge--high { --fg: #be123c; --bg: #fff1f2; }
+.tox .aid-badge--mid { --fg: #b45309; --bg: #fffbeb; }
+.tox .aid-badge--low { --fg: #047857; --bg: #ecfdf5; }
+.tox .aid-bar.is-dark .aid-badge--high { --fg: rgb(253 164 175); --bg: rgb(244 63 94 / .14); }
+.tox .aid-bar.is-dark .aid-badge--mid { --fg: rgb(252 211 77); --bg: rgb(245 158 11 / .14); }
+.tox .aid-bar.is-dark .aid-badge--low { --fg: rgb(110 231 183); --bg: rgb(16 185 129 / .12); }
+.tox .aid-badge__label { color: var(--fg); }
 .tox .aid-badge__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
 .tox .aid-badge.is-busy .aid-badge__dot { animation: aid-pulse 1s ease-in-out infinite; }
-.tox .aid-flags { --fg: oklch(57.7% 0.245 27.325); display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px;
-  background: #fff; color: inherit; font: inherit; font-weight: 500; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); cursor: pointer; white-space: nowrap; }
-.tox .aid-flags:hover { box-shadow: 0 0 0 1px rgb(0 0 0 / .16); }
+.tox .aid-flags { --fg: #be123c; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 0; border-radius: 999px;
+  background: rgb(225 29 72 / .07); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color .15s ease; }
+.tox .aid-flags:hover { background: rgb(225 29 72 / .12); }
 .tox .aid-flags:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .tox .aid-flags i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
-.tox .aid-bar.is-dark .aid-flags { --fg: oklch(70.4% 0.191 22.216); background: rgb(255 255 255 / .06); box-shadow: none; }
-.tox .aid-bar.is-dark .aid-flags:hover { background: rgb(255 255 255 / .12); }
+.tox .aid-bar.is-dark .aid-flags { --fg: rgb(253 164 175); background: rgb(244 63 94 / .14); }
+.tox .aid-bar.is-dark .aid-flags:hover { background: rgb(244 63 94 / .2); }
 @keyframes aid-pulse { 50% { opacity: .25; } }
-.tox .aid-badge__meter { flex: none; width: 40px; height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--fg) 20%, transparent); }
-.tox .aid-badge__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); }
-.tox .aid-views { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 999px; background: rgb(0 0 0 / .04); }
-.tox .aid-bar.is-dark .aid-views { background: rgb(255 255 255 / .05); }
-.tox .aid-views button { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; border: 0; border-radius: 999px;
-  background: transparent; color: #6b7280; cursor: pointer; }
-.tox .aid-views button:hover { color: #111827; }
-.tox .aid-views button[aria-checked="true"] { background: #fff; color: #111827; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .08); }
-.tox .aid-bar.is-dark .aid-views button { color: #a3a6ab; }
-.tox .aid-bar.is-dark .aid-views button:hover { color: #fff; }
-.tox .aid-bar.is-dark .aid-views button[aria-checked="true"] { background: #4b4e53; color: #fff; box-shadow: none; }
+.tox .aid-badge__meter { flex: none; width: 36px; height: 3px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--fg) 20%, transparent); }
+.tox .aid-badge__meter i { display: block; height: 100%; border-radius: inherit; background: var(--fg); transition: width .4s ease; }
+.tox .aid-views { display: inline-flex; flex: none; gap: 1px; padding: 2px; border-radius: 999px; background: rgb(0 0 0 / .04); }
+.tox .aid-bar.is-dark .aid-views { background: rgb(255 255 255 / .06); }
+.tox .aid-views button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; border: 0; border-radius: 999px;
+  background: transparent; color: #9ca3af; cursor: pointer; }
+.tox .aid-views button svg { width: 14px; height: 14px; }
+.tox .aid-views button:hover { color: #4b5563; }
+.tox .aid-views button[aria-checked="true"] { background: #fff; color: #374151; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .06); }
+.tox .aid-bar.is-dark .aid-views button { color: #8b9099; }
+.tox .aid-bar.is-dark .aid-views button:hover { color: #e5e7eb; }
+.tox .aid-bar.is-dark .aid-views button[aria-checked="true"] { background: rgb(255 255 255 / .14); color: #f3f4f6; box-shadow: none; }
 .tox .aid-views button:focus-visible, .tox .aid-run:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .tox .aid-spacer { flex: 1 1 auto; }
-.tox .aid-when { color: #6b7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tox .aid-bar.is-dark .aid-when { color: #a3a6ab; }
-.tox .aid-run { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: inherit; font: inherit; font-weight: 500;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .08); cursor: pointer; white-space: nowrap; }
-.tox .aid-run:hover:not(:disabled) { box-shadow: 0 0 0 1px rgb(0 0 0 / .16); }
-.tox .aid-run:disabled { opacity: .6; cursor: default; }
-.tox .aid-bar.is-dark .aid-run { background: rgb(255 255 255 / .08); box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .aid-badge.is-busy .aid-badge__dot { animation: none; } }
+.tox .aid-when { color: #9ca3af; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tox .aid-bar.is-dark .aid-when { color: #8b9099; }
+.tox .aid-run { height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: rgb(0 0 0 / .045); color: inherit; font: inherit; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: background-color .15s ease; }
+.tox .aid-run:hover:not(:disabled) { background: rgb(0 0 0 / .075); }
+.tox .aid-run:disabled { opacity: .5; cursor: default; }
+.tox .aid-bar.is-dark .aid-run { background: rgb(255 255 255 / .07); }
+.tox .aid-bar.is-dark .aid-run:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+@media (prefers-reduced-motion: reduce) { .tox .aid-badge.is-busy .aid-badge__dot { animation: none; } }
 .tox .aid-bar [hidden] { display: none; }
 `
 

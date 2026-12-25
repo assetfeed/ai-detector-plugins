@@ -2,11 +2,11 @@
  * The layer the AI marks are drawn into, behind the text. The text is never touched: the caret, undo and paste stay as they
  * are, and nothing reaches getContent(), the undo levels or the saved HTML. Three kinds of shapes, redrawn once per frame after
  * a change of the text or the marks, on resize and on font load:
- * - a side bar per group (neighbouring blocks of one window): a 4px pill on one vertical line left of the text whatever the
- *   block's indent, 2px shorter at both ends so neighbouring windows read apart (<i>);
- * - a tint behind each line of a strong passage (human windows and AI windows from STRONG_AI_SCORE), one rounded box per
- *   visual line from the block's Range.getClientRects() (<b>);
- * - a thin underline under each line of the window under the mouse (<u>).
+ * - a side bar per group (neighbouring blocks of one window): a 3px pill on one vertical line left of the text whatever the
+ *   block's indent, 2px shorter at both ends so neighbouring windows read apart (<i>); paler in the side bars view;
+ * - a soft tint behind every marked passage in the highlight view, one rounded box per visual line from the block's
+ *   Range.getClientRects() (<b>);
+ * - a thin pale underline under each line of the window under the mouse in the side bars view (<u>).
  * A mouse resting on a marked block for 300ms opens the hover card (onCard); any key, scroll or press closes it.
  *
  * The layer is a child of the iframe's <html> next to <body>, which the editor never serialises. The text sits at z-index 1:
@@ -14,21 +14,21 @@
  */
 
 import { MAX_DRAWN } from './flags.js'
-import { flagCard, innerBlock, isTinted, markCard } from './marks.js'
+import { flagCard, innerBlock, markCard, markShapes } from './marks.js'
 
-// The colours of the marks (orange AI, amber unsure, green human), light and dark.
+// The colours of the marks: rose AI, amber unsure, sage green human, in the light and the dark.
 const PALETTE = {
     light: {
-        ai: { accent: 'oklch(64.6% 0.222 41.116)', bar: 'color-mix(in oklab, oklch(70.5% 0.213 47.604) 85%, #fff)', tint: 'color-mix(in srgb, oklch(64.6% 0.222 41.116) 15%, transparent)' },
-        unsure: { accent: 'oklch(82.8% 0.189 84.429)', bar: 'oklch(87.9% 0.169 91.605)', tint: 'color-mix(in srgb, oklch(82.8% 0.189 84.429) 22%, transparent)' },
-        human: { accent: 'oklch(62.7% 0.194 149.214)', bar: 'color-mix(in oklab, oklch(72.3% 0.219 149.579) 75%, #fff)', tint: 'color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent)' },
-        flag: { accent: 'oklch(57.7% 0.245 27.325)', tint: 'color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent)' },
+        ai: { accent: 'rgb(251 113 133)', bar: 'color-mix(in srgb, rgb(251 113 133) 82%, #fff)', tint: 'rgba(251, 113, 133, .14)' },
+        unsure: { accent: 'rgb(245 158 11)', bar: 'color-mix(in srgb, rgb(245 158 11) 78%, #fff)', tint: 'rgba(245, 158, 11, .12)' },
+        human: { accent: 'rgb(52 211 153)', bar: 'color-mix(in srgb, rgb(52 211 153) 78%, #fff)', tint: 'rgba(52, 211, 153, .10)' },
+        flag: { accent: 'rgb(225 29 72)', tint: 'rgba(225, 29, 72, .14)' },
     },
     dark: {
-        ai: { accent: 'oklch(75% 0.183 55.934)', bar: 'color-mix(in oklab, oklch(75% 0.183 55.934) 85%, transparent)', tint: 'color-mix(in srgb, oklch(75% 0.183 55.934) 17%, transparent)' },
-        unsure: { accent: 'oklch(82.8% 0.189 84.429)', bar: 'color-mix(in oklab, oklch(87.9% 0.169 91.605) 80%, transparent)', tint: 'color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent)' },
-        human: { accent: 'oklch(79.2% 0.209 151.711)', bar: 'color-mix(in oklab, oklch(79.2% 0.209 151.711) 80%, transparent)', tint: 'color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent)' },
-        flag: { accent: 'oklch(70.4% 0.191 22.216)', tint: 'color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent)' },
+        ai: { accent: 'rgb(253 164 175)', bar: 'color-mix(in srgb, rgb(251 113 133) 85%, transparent)', tint: 'rgba(251, 113, 133, .18)' },
+        unsure: { accent: 'rgb(252 211 77)', bar: 'color-mix(in srgb, rgb(245 158 11) 85%, transparent)', tint: 'rgba(245, 158, 11, .16)' },
+        human: { accent: 'rgb(110 231 183)', bar: 'color-mix(in srgb, rgb(52 211 153) 85%, transparent)', tint: 'rgba(52, 211, 153, .14)' },
+        flag: { accent: 'rgb(253 164 175)', tint: 'rgba(225, 29, 72, .20)' },
     },
 }
 
@@ -40,9 +40,10 @@ export function layerCss(dark) {
     return `
 ${s} { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
 ${s} > * { position: absolute; display: block; margin: 0; padding: 0; }
-${s} > b { z-index: 0; border-radius: 4px; }
-${s} > i { z-index: 2; width: 4px; border-radius: 999px; }
-${s} > u { z-index: 2; height: 1.5px; border-radius: 1px; text-decoration: none; }
+${s} > b { z-index: 0; border-radius: 6px; }
+${s} > i { z-index: 2; width: 3px; border-radius: 999px; }
+${s} > u { z-index: 2; height: 1px; border-radius: 999px; text-decoration: none; }
+${s}[data-view="bars"] > i, ${s}[data-view="bars"] > u { opacity: .55; }
 ${s} > s { z-index: 3; text-decoration: none; }
 ${s} > s[data-zero] { width: 2px; border-radius: 1px; background: ${p.flag.accent}; }
 ${s} > s[data-zero]::before { content: ''; position: absolute; top: -3px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: ${p.flag.accent}; }
@@ -167,6 +168,7 @@ export class MarkPainter {
         this.view = view || 'highlight'
         this.flags = flags || []
         this.markOf = new Map(this.marks.map((mark) => [mark.el, mark]))
+        this.layer.dataset.view = this.view
 
         if (this.view === 'off' || (this.hoverEl && !this.markOf.has(this.hoverEl))) {
             this.endHover()
@@ -268,6 +270,7 @@ export class MarkPainter {
         const out = []
 
         this.flagBoxes = []
+        this.layer.dataset.view = this.view
 
         if (this.view !== 'off' && this.flags.length > 0 && this.root.isConnected) {
             const { dx, dy } = this.place()
@@ -280,7 +283,6 @@ export class MarkPainter {
             const { dx, dy, barX } = this.place()
 
             this.clip(dx, dy)
-            const tints = this.view === 'highlight'
             let group = null
             const flush = () => {
                 if (group && group.bottom - group.top > 6) {
@@ -310,18 +312,17 @@ export class MarkPainter {
                     group = { kind, window: wi, index, top: box.top + dy, bottom: bottom + dy }
                 }
 
-                const tinted = tints && isTinted(kind, this.windows[wi]?.score)
-                const hovered = wi === this.hoverWindow
+                const { tint, underline } = markShapes(this.view, wi === this.hoverWindow)
 
-                if (!tinted && !hovered) {
+                if (!tint && !underline) {
                     continue
                 }
 
                 for (const line of this.ownLineBoxes(el)) {
-                    if (tinted) {
+                    if (tint) {
                         out.push(`<b data-kind="${kind}" style="left:${px(line.left + dx - 3)};top:${px(line.top + dy - 1)};width:${px(line.right - line.left + 6)};height:${px(line.bottom - line.top + 2)}"></b>`)
                     }
-                    if (hovered) {
+                    if (underline) {
                         out.push(`<u data-kind="${kind}" style="left:${px(line.left + dx)};top:${px(line.bottom + dy + 1)};width:${px(line.right - line.left)}"></u>`)
                     }
                 }
