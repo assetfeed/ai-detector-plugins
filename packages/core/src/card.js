@@ -5,23 +5,23 @@
  */
 
 const CSS = `
-.aid-card { --fg: oklch(64.6% 0.222 41.116); --text: oklch(55.3% 0.195 38.402); --tint: color-mix(in srgb, oklch(64.6% 0.222 41.116) 15%, transparent);
-  position: fixed; z-index: 1400; box-sizing: border-box; width: 224px; padding: 12px 14px; border-radius: 14px; background: #fff; color: #111827;
-  box-shadow: 0 12px 32px -10px rgb(0 0 0 / .22), 0 2px 6px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .04);
+.aid-card { --fg: rgb(251 113 133); --text: #be123c; --tint: rgba(251, 113, 133, .14);
+  position: fixed; z-index: 1400; box-sizing: border-box; width: 224px; padding: 12px 14px; border-radius: 12px; background: #fff; color: #111827;
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / .18), 0 2px 6px rgb(0 0 0 / .05), 0 0 0 1px rgb(0 0 0 / .04);
   font: 14px/1.2 ui-sans-serif, system-ui, sans-serif; pointer-events: none; animation: aid-card-in .12s ease-out; }
 .aid-card.is-above { transform: translateY(-100%); animation-name: aid-card-in-above; }
 @keyframes aid-card-in { from { opacity: 0; transform: translateY(-2px); } }
 @keyframes aid-card-in-above { from { opacity: 0; transform: translateY(calc(-100% + 2px)); } }
-.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(55.5% 0.163 48.998); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 22%, transparent); }
-.aid-card--human { --fg: oklch(62.7% 0.194 149.214); --text: oklch(52.7% 0.154 150.069); --tint: color-mix(in srgb, oklch(72.3% 0.219 149.579) 12%, transparent); }
-.aid-card.is-dark { --fg: oklch(75% 0.183 55.934); --text: oklch(75% 0.183 55.934); --tint: color-mix(in srgb, oklch(75% 0.183 55.934) 17%, transparent);
-  background: #1f2125; color: #eceef1; box-shadow: 0 12px 32px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
-.aid-card.is-dark.aid-card--unsure { --fg: oklch(82.8% 0.189 84.429); --text: oklch(87.9% 0.169 91.605); --tint: color-mix(in srgb, oklch(82.8% 0.189 84.429) 16%, transparent); }
-.aid-card.is-dark.aid-card--human { --fg: oklch(79.2% 0.209 151.711); --text: oklch(79.2% 0.209 151.711); --tint: color-mix(in srgb, oklch(79.2% 0.209 151.711) 13%, transparent); }
+.aid-card--unsure { --fg: rgb(245 158 11); --text: #b45309; --tint: rgba(245, 158, 11, .12); }
+.aid-card--human { --fg: rgb(52 211 153); --text: #047857; --tint: rgba(52, 211, 153, .10); }
+.aid-card.is-dark { --fg: rgb(253 164 175); --text: rgb(253 164 175); --tint: rgba(251, 113, 133, .18);
+  background: #1f2125; color: #eceef1; box-shadow: 0 10px 28px -12px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .06); }
+.aid-card.is-dark.aid-card--unsure { --fg: rgb(252 211 77); --text: rgb(253 230 138); --tint: rgba(245, 158, 11, .16); }
+.aid-card.is-dark.aid-card--human { --fg: rgb(110 231 183); --text: rgb(110 231 183); --tint: rgba(52, 211, 153, .14); }
 .aid-card--hidden, .aid-card--homoglyph { width: 272px; max-width: calc(100vw - 16px); }
 .aid-card--hidden .aid-card__label, .aid-card--homoglyph .aid-card__label { white-space: nowrap; }
-.aid-card--hidden, .aid-card--homoglyph { --fg: oklch(57.7% 0.245 27.325); --text: oklch(50.5% 0.213 27.518); --tint: color-mix(in srgb, oklch(57.7% 0.245 27.325) 14%, transparent); }
-.aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: oklch(70.4% 0.191 22.216); --text: oklch(70.4% 0.191 22.216); --tint: color-mix(in srgb, oklch(70.4% 0.191 22.216) 20%, transparent); }
+.aid-card--hidden, .aid-card--homoglyph { --fg: rgb(225 29 72); --text: #9f1239; --tint: rgba(225, 29, 72, .14); }
+.aid-card.is-dark.aid-card--hidden, .aid-card.is-dark.aid-card--homoglyph { --fg: rgb(253 164 175); --text: rgb(253 164 175); --tint: rgba(225, 29, 72, .2); }
 .aid-card__head { display: flex; align-items: center; gap: 8px; }
 .aid-card__icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--tint); color: var(--text); }
 .aid-card__label { font-weight: 600; }

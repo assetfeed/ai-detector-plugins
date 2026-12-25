@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isTinted, kindOf, lineWindows, marksFor, markCard, percent } from '../src/marks.js'
+import { markShapes, kindOf, lineWindows, marksFor, markCard, percent } from '../src/marks.js'
 import { mergeLineRects } from '../src/layer.js'
 
 const long = 'word '.repeat(20).trim()
@@ -23,11 +23,15 @@ test('marks skip short blocks and answers that are not ok', () => {
     assert.deepEqual(marksFor(blocks, { ...result, status: 'too_short' }), [])
 })
 
-test('tints, verdicts, shares', () => {
-    assert.equal(isTinted('ai', 0.85), true)
-    assert.equal(isTinted('ai', 0.84), false)
-    assert.equal(isTinted('unsure', 0.99), false)
-    assert.equal(isTinted('human', 0), true)
+test('views: highlight tints every mark, bars underlines the hovered one, off draws neither', () => {
+    assert.deepEqual(markShapes('highlight', false), { tint: true, underline: false })
+    assert.deepEqual(markShapes('highlight', true), { tint: true, underline: false })
+    assert.deepEqual(markShapes('bars', false), { tint: false, underline: false })
+    assert.deepEqual(markShapes('bars', true), { tint: false, underline: true })
+    assert.deepEqual(markShapes('off', true), { tint: false, underline: false })
+})
+
+test('verdicts, shares', () => {
     assert.equal(kindOf({ verdict: 'unsure' }), 'unsure')
     assert.equal(percent(0.1249), 12)
 

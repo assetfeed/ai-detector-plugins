@@ -36,8 +36,8 @@ export const DEFAULT_OPTIONS = {
 const NOTICE_CSS = `
 .aid-notice { box-sizing: border-box; padding: 6px 8px; font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #111827; }
 .aid-notice.is-dark { color: #eceef1; }
-.aid-notice--error { color: oklch(55.3% 0.195 38.402); }
-.aid-notice.is-dark.aid-notice--error { color: oklch(75% 0.183 55.934); }
+.aid-notice--error { color: #be123c; }
+.aid-notice.is-dark.aid-notice--error { color: rgb(253 164 175); }
 .aid-notice a { color: inherit; text-decoration: underline; }
 `
 

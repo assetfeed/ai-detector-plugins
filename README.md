@@ -2,11 +2,11 @@
 
 Plugins that check the text in an editor for AI writing. A check sends the text to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=ai-detector-plugins&utm_medium=readme), and the answer comes back as marks beside the passages:
 
-- an orange bar for likely AI, amber for unsure, green for likely human;
-- a tint behind the passages the detector is most sure about;
+- a rose bar for likely AI, amber for unsure, green for likely human, with a pale underline on hover in the side-bar view;
+- a soft tint behind every marked passage in the highlight view;
 - a card with the verdict, word count and score when you hover a passage.
 
-Under the text, a bar shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks.
+Under the text, a bar shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks. Checking never blocks the editor: you can keep typing while it runs, and the bar shows the progress.
 
 The marks are drawn in a separate layer beside the text. They never reach the saved content or the undo history, so what gets saved is exactly what was typed.
 

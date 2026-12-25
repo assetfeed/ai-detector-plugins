@@ -16,9 +16,6 @@ const INNER = /^(UL|OL|TABLE|BLOCKQUOTE|P|DIV|H[1-6])$/
 // A block this short carries no signal of its own; it only inherits its window's verdict.
 export const MIN_MARK_WORDS = 12
 
-/** An AI window gets the tint behind its lines from this P(AI) up; below it, the side bar only. */
-export const STRONG_AI_SCORE = 0.85
-
 export const innerBlock = (el) => Array.from(el.children).find((child) => INNER.test(child.tagName))
 
 const collapse = (s) => s.replace(/\s+/g, ' ').trim()
@@ -114,9 +111,12 @@ export function marksFor(blocks, result) {
     return marks
 }
 
-/** Human windows and AI windows from STRONG_AI_SCORE up get the tint; unsure ones and weaker AI ones only the bar. */
-export function isTinted(kind, score) {
-    return kind === 'human' || (kind === 'ai' && typeof score === 'number' && score >= STRONG_AI_SCORE)
+/**
+ * The shapes a marked block gets in a view: the highlight view tints every passage by its kind; the side bars view draws
+ * no tint and adds a pale underline under the window the pointer is on.
+ */
+export function markShapes(view, hovered) {
+    return { tint: view === 'highlight', underline: view === 'bars' && Boolean(hovered) }
 }
 
 export const percent = (fraction) => Math.round(Math.min(1, Math.max(0, Number(fraction) || 0)) * 100)

@@ -2,7 +2,8 @@
  * AI writing check for TinyMCE (6, 7, 8) and HugeRTE (1.x), by AssetFeed (https://assetfeed.com/ai-content-detector).
  *
  * The toolbar button sends the editor's text to the AssetFeed AI detector and marks the answer next to the text: a side bar
- * per passage (orange: likely AI, amber: unsure, green: likely human), a tint behind strong passages and a card on hover.
+ * per passage (rose: likely AI, amber: unsure, green: likely human), a soft tint on every marked passage in the highlight
+ * view and a card on hover. A check never blocks the editor: only the bar under the text shows that it is running.
  * The marks are drawn in a layer beside the document, so nothing is added to the content, getContent() or the undo history.
  *
  *   plugins: 'aidetector', toolbar: 'aidetector aidetectormarks'
@@ -53,6 +54,7 @@ export default function plugin(editor) {
     }
 
     let busy = false
+    let pending = false // a check asked for while one was on its way
     let view = 'highlight' // highlight | bars | off
     let shown = 'highlight' // the view the marks toggle brings back
     let state = null // { text, result, marks, checkedAt }
@@ -156,6 +158,7 @@ export default function plugin(editor) {
 
     async function check() {
         if (busy) {
+            pending = true
             return
         }
 
@@ -169,7 +172,7 @@ export default function plugin(editor) {
         const text = blocks.map((block) => block.text).join('\n')
 
         busy = true
-        editor.setProgressState(true)
+        pending = false
         renderBar()
 
         try {
@@ -214,9 +217,20 @@ export default function plugin(editor) {
         } finally {
             busy = false
 
-            if (!editor.removed) {
-                editor.setProgressState(false)
+            if (editor.removed) {
+                pending = false
+            } else {
                 paint()
+
+                // A check asked for while this one was on its way runs only if the text has moved on since it was sent:
+                // the same text would spend credits for an answer that is already here.
+                const queued = pending
+
+                pending = false
+
+                if (queued && collectBlocks(editor.getBody()).map((block) => block.text).join('\n') !== text) {
+                    await check()
+                }
             }
         }
     }

@@ -2,11 +2,11 @@
 
 A plugin that checks a document for AI-written text. Press a button and the editor's text goes to the [AssetFeed AI content detector](https://assetfeed.com/ai-content-detector?utm_source=tinymce-ai-detector&utm_medium=readme). The answer comes back as marks beside the passages:
 
-- an orange bar for likely AI, amber for unsure, green for likely human;
-- a tint behind the passages the detector is most sure about;
+- a rose bar for likely AI, amber for unsure, green for likely human, with a pale underline on hover in the side-bar view;
+- a soft tint behind every marked passage in the highlight view;
 - a card with the verdict, word count and score when you hover a passage.
 
-Under the text, a bar shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks.
+Under the text, a bar shows the share of AI text, with a Recheck button and a switch between highlights, side bars only and no marks. Checking never blocks the editor: you can keep typing while it runs, and the bar shows the progress.
 
 The marks live in a separate layer next to the document, not in it. `getContent()` and the undo history never see them, so the saved HTML is exactly what was typed.
 
