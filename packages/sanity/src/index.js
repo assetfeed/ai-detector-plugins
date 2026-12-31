@@ -1,5 +1,5 @@
 /**
- * AI writing check for Sanity Studio (v4 to v6), by AssetFeed (https://assetfeed.com/ai-content-detector).
+ * AI writing check for Sanity Studio (v6 and v7), by AssetFeed (https://assetfeed.com/ai-content-detector).
  *
  * Every Portable Text field gets a bar under the editor. A check sends the field's text to the AssetFeed AI detector and the
  * answer is marked beside the passages: a side bar per passage (orange: likely AI, amber: unsure, green: likely human), a tint
