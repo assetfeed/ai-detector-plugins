@@ -20,7 +20,7 @@ English text only for now.
 
 The plugin has not been run inside a Sanity Studio: a Studio needs a Sanity project to sign in to, which was not available for these checks. It was run on the editor a Studio field uses, [`@portabletext/editor`](https://www.npmjs.com/package/@portabletext/editor), in a page that gives the input the props a Studio field gives it (`value` and `renderDefault`), on versions 8.2.17, 6.6.5 and 3.3.14.
 
-The package declares `sanity` 4, 5 or 6 as a peer dependency. What a Studio adds around the editor (its own wrappers and styles) is not covered. If the marks do not appear in your Studio, please open an issue with the Studio version.
+The package declares `sanity` 6 (6.27 or later) or 7 as a peer dependency, with React 19.2 or later. What a Studio adds around the editor (its own wrappers and styles) is not covered. If the marks do not appear in your Studio, please open an issue with the Studio version.
 
 ## Install
 
